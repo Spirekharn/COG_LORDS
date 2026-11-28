@@ -1,6 +1,6 @@
 % =====================================================================
 %  FireLine Bot: A Line-Following Firefighting Robot
-%  Final Lab Project Report, Team Cog Lords, CSE, University of Asia Pacific
+%  Final Lab Project Report, Team COG LORDS, CSE, University of Asia Pacific
 %  Compile on Overleaf with pdfLaTeX (Menu > Compiler > pdfLaTeX).
 % =====================================================================
 \documentclass[12pt,a4paper,oneside]{report}
@@ -112,7 +112,7 @@
 \vspace{10pt}
 {\large\itshape Follows the line, finds the fire, puts it out\par}
 \vspace{1.6cm}
-{\large Team: \textbf{Cog Lords}\par}
+{\large Team: \textbf{COG LORDS}\par}
 \vspace{0.8cm}
 {\large by\par}
 \vspace{0.5cm}
@@ -187,7 +187,7 @@ Put simply, we could not find a low-cost, locally buildable robot that patrols a
 \section{Scope of the Work}
 This project covers the hardware layout, wiring, power stage and firmware of one working prototype, plus a stakeholder survey used to shape the design.
 
-The prototype follows a black line on a light floor, crosses junctions, recovers when the line slips off the array, and runs a full aim--spray--check--retry cycle for each fire. It doesn't sound an alarm, avoid obstacles or send any remote alert. Those were raised by survey respondents and are left as future work (Chapter~\ref{ch:conclusion}).
+The prototype follows a black line on a light floor, crosses junctions, recovers when the line slips off the array, and runs a full aim--spray--check--retry cycle for each fire. It doesn't sound an alarm, avoid obstacles or send any remote alert. Those were raised by survey respondents and are left as future work (Section~\ref{sec:future}).
 
 \section{Expected Outcomes}
 \begin{itemize}[leftmargin=*]
@@ -289,8 +289,8 @@ Four gaps came out of the review:
 \begin{enumerate}[leftmargin=*]
   \item \textbf{No fixed patrol.} The robots that carry their own flame sensors~\cite{anuradha2023,edozie2024,shehu2024,turai2025} move freely or avoid obstacles. None of them checks the same high-risk spots on a planned route.
   \item \textbf{Outside trigger needed.} The line-following robots~\cite{bintoro,tonmoy} sit idle until a fixed sensor or transmitter tells them where the fire is. If that link fails, the robot never leaves.
-  \item \textbf{Few sensors and weak confirmation.} Single- and dual-sensor designs~\cite{edozie2024,shehu2024} react to the first reading, and even the three-sensor designs~\cite{anuradha2023,turai2025} only average a few readings. A stray IR reflection can stop the robot for nothing.
-  \item \textbf{One-shot spraying.} The reviewed robots spray once and stop. None describes checking whether the flame is really out and trying again if it isn't.
+  \item \textbf{Few sensors and weak confirmation.} Single- and dual-sensor designs~\cite{edozie2024,shehu2024} act on a single reading, so a stray IR reflection can stop the robot for nothing. Anuradha et al.~\cite{anuradha2023} average three readings per sensor, but none of the reviewed robots requires a flame to persist over several samples before it stops.
+  \item \textbf{No check with the pump off.} The reviewed robots spray until their sensor stops seeing the flame~\cite{anuradha2023}. None switches the pump off to look again, even though water and steam can hide a flame from an IR sensor, and none limits or repeats its attempts.
 \end{enumerate}
 FireLine Bot tackles all four. It patrols a taped route (gap 1), carries its own sensors so it needs no trigger (gap 2), requires four consecutive flame readings from three sensors (gap 3), and pauses after spraying to look again, with up to three attempts (gap 4). It does not yet match Turai et al. on gas sensing or phone alerts.
 
@@ -348,7 +348,7 @@ Table~\ref{tab:s1map} links each key finding to the design choice it led to and 
 \midrule
 \endhead
 Q1, Q4 & 76.7\% concerned about small fires; 73.3\% see approaching one as risky & Robot goes to the fire instead of a person & Done\\
-Q2 & 63.3\% pick kitchens or electrical rooms & Route is taped through both kinds of area & Done\\
+Q2 & 63.3\% pick kitchens or electrical rooms & A taped route can be laid through both kinds of area & Done\\
 Q3 & 36.7\% blame late detection & Flame sensors read every 5\,ms while the robot patrols & Done\\
 Q6 & 83.3\% find a floor line practical & Five-channel IR array with PID steering & Done\\
 Q10 & 50.0\% want accurate line following & Weighted error over 5 channels; PD gains tuned on the track & Done\\
@@ -619,7 +619,7 @@ All the robot's behaviour runs in one non-blocking loop that samples every 5\,ms
   \draw[flow] (spray) -- (out);
   \draw[flow] (out.west) -- ++(-7mm,0) |- (spray.west);
   \node[lab, rotate=90] at ($(out.west)+(-9.5mm,10mm)$) {No: retry (max 3)};
-  \draw[flow] (out) -- node[lab, right]{Yes} (reset);
+  \draw[flow] (out) -- node[lab, right]{Yes, or 3 tries used} (reset);
   \draw[flow] (reset) -- (resume);
   \draw[flow] (line.west) -| node[lab, pos=0.3, above]{Yes} (pid.north);
   \draw[flow] (line.east) -| node[lab, pos=0.3, above]{No} (lost.north);
@@ -872,7 +872,7 @@ The sketch was compiled for the Arduino UNO with the Arduino AVR core~1.8.8 (avr
 \chapter{Results and Evaluation}
 
 \section{Experimental Setup}
-We tested the fully built robot on a track made of black scotch tape on a light tiled floor (Figure~\ref{fig:demo}). The track has straight runs, curves and several short cross marks. A lit match held next to the line acted as the fire. The robot ran from its own battery pack with water in the jar. Each run was filmed, and the final demonstration video shows the whole cycle: following the line, stopping at the flame, spraying and resuming.
+We tested the fully built robot on a track made of black scotch tape on a light tiled floor (Figure~\ref{fig:demo}). The track has straight runs, curves and several short cross marks. A lit match held next to the line acted as the fire. The robot ran from its own battery pack with water in the jar. The final demonstration video shows the whole cycle: following the line, stopping at the flame, spraying and resuming.
 
 \begin{figure}[H]
   \centering
@@ -890,7 +890,7 @@ We tested the fully built robot on a track made of black scotch tape on a light 
   \end{subfigure}
   \caption{The FireLine Bot prototype under test}
   \label{fig:demo}
-  \fignote{Panel (a) shows the finished robot, (b) the taped track with its cross marks, and (c) a frame from the demo video where the robot has stopped at a lit match beside the line.}
+  \fignote{Panel (a) shows the finished robot, (b) the taped track with its cross marks, and (c) a frame from the demo video with a lit match held beside the line in front of the robot.}
 \end{figure}
 
 \section{Performance Metrics}
@@ -1009,11 +1009,11 @@ The PD tuning ($K_p = 40$, $K_d = 80$) kept the robot on the tape in the demo. T
 The four-sample check means one stray reading can't halt the robot. The 2\,s ignore window after resuming covers a different case. As the robot drives off, the last of the flame or the hot match head can still be in view, and without the window it would stop again at the same spot.
 
 \section{What Needs Work}
-The survey points to two gaps. An alarm was the most popular first action (40.0\%), and the robot has none. Obstacle avoidance was in the top three for 60.0\%, and 63.4\% said routes get blocked. A single chair on the line would end the patrol today. Both can be added without touching the main loop: a buzzer on a free pin before the AIM state, and an ultrasonic check before \texttt{pidStep()}.
+The survey points to two gaps. An alarm was the most popular first action (40.0\%), and the robot has none. Obstacle avoidance was in the top three for 60.0\%, and 63.4\% said routes get blocked. A single chair on the line would end the patrol today. Both fit into the existing loop with small changes: a buzzer on a free pin when the AIM state starts, and an ultrasonic check before \texttt{pidStep()}.
 
 Our tests were small. We used one track, one kind of flame and no timing measurements, and the retry logic has no recorded hardware run. Until longer and harder tests are done, the results show the robot works, not how well it works.
 
-\section{Recommendations and Future Work}
+\section{Recommendations and Future Work}\label{sec:future}
 \begin{itemize}[leftmargin=*]
   \item \textbf{Alarm first:} sound a buzzer the moment a flame is confirmed, before the nozzle moves, as respondents asked (Q9).
   \item \textbf{Obstacle check:} add an ultrasonic sensor at the front; stop and wait, then sound the buzzer if the route stays blocked.
@@ -1080,9 +1080,10 @@ K.~J.~{\AA}str{\"o}m and T.~H{\"a}gglund, \emph{PID Controllers: Theory, Design,
 \section{Source Code}\label{app:code}
 The firmware is one Arduino sketch, \texttt{FireLineBot.ino}. The complete source code, circuit files, survey material and demo video link are on GitHub:
 
-\url{https://github.com/USERNAME/FireLine-Bot} \TODO{replace with your repository link}
+GitHub repository: \url{https://github.com/Spirekharn/COG_LORDS}
 
-Demo video: \TODO{paste the video link (YouTube or Google Drive)}
+Demo video:\\
+{\footnotesize\url{https://drive.google.com/file/d/1Az6VGK2uyGLZ855l-5Fahzxp7pE5ywIN/view?usp=sharing}}
 
 The full listing is reproduced below.
 
@@ -1162,7 +1163,7 @@ P7 & Interdependence & Mechanics, power, sensing, actuation and firmware all dep
 \textbf{ID} & \textbf{Attribute} & \textbf{How FireLine Bot addresses it}\\
 \midrule
 \endhead
-A1 & Range of resources & People (four members with separate roles), money (Tk 2,726 budget), equipment (lab UNO, reused tank and nozzle) and information (eight published works and a 30-person survey).\\
+A1 & Range of resources & People (four members with separate roles), money (Tk 2,726 budget), equipment (lab UNO, reused tank and nozzle) and information (nine references and a 30-person survey).\\
 A2 & Level of interaction & A survey of 30 building stakeholders and regular reviews with the course supervisor.\\
 A3 & Innovation & A fixed-route patrol robot that carries its own three flame sensors, confirms flames over four readings, and checks and retries after spraying.\\
 A4 & Consequences for society and environment & Lowers the risk to people at the first response; reuses a jar and a pen body; rechargeable cells instead of disposable batteries.\\

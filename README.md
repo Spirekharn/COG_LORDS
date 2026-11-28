@@ -1,9 +1,11 @@
 # FireLine Bot: A Line-Following Firefighting Robot
 
-**Team Cog Lords** · Department of CSE, University of Asia Pacific
+**Team COG LORDS** · Department of CSE, University of Asia Pacific
 Supervised by **Dr. Nazmun Nahid**, Assistant Professor, CSE, UAP
 
 > Follows the line, finds the fire, puts it out.
+
+**Demo video:** https://drive.google.com/file/d/1Az6VGK2uyGLZ855l-5Fahzxp7pE5ywIN/view?usp=sharing
 
 FireLine Bot patrols a black line taped on the floor. An Arduino UNO steers it with PID control using a 5-channel IR array. Three IR flame sensors (left, centre, right) watch the route while it drives. A flame counts only after 4 readings in a row (20 ms). The robot then brakes, turns an SG90 servo nozzle toward the flame and pumps water while the nozzle sweeps ±15°. It sprays until no flame is seen for 1 s, checks again with the pump off, and tries up to 3 times before it goes back to the line.
 
@@ -11,8 +13,8 @@ FireLine Bot patrols a black line taped on the floor. An Arduino UNO steers it w
 
 | File | What it is |
 |------|------------|
-| [`FireLineBot_Final_Report.pdf`](FireLineBot_Final_Report.pdf) | Final report |
-| [`FireLineBot_Final_Video.mp4`](FireLineBot_Final_Video.mp4) | Demo video · online: **PASTE_VIDEO_LINK_HERE** |
+| [`COG_LORDS_Final_Report.pdf`](COG_LORDS_Final_Report.pdf) | Final report |
+| [`FireLineBot_Final_Video.mp4`](FireLineBot_Final_Video.mp4) | Demo video · [watch on Google Drive](https://drive.google.com/file/d/1Az6VGK2uyGLZ855l-5Fahzxp7pE5ywIN/view?usp=sharing) |
 | [`Source_Code.pdf`](Source_Code.pdf) | Full source code as PDF |
 | [`FireLineBot/FireLineBot.ino`](FireLineBot/FireLineBot.ino) | Arduino sketch (open this folder in the Arduino IDE) |
 | `23101119_Jannatul_FireLineBot.pptx` | Final presentation: Jannatul Ferdoushi Islam |
@@ -27,7 +29,7 @@ FireLine Bot patrols a black line taped on the floor. An Arduino UNO steers it w
 
 ## Survey
 
-Stakeholder needs survey, 30 responses: **PASTE_SURVEY_FORM_LINK_HERE** · results in [`Survey/Stakeholder_Survey.md`](Survey/Stakeholder_Survey.md)
+Stakeholder needs survey, 30 responses: results in [`Survey/Stakeholder_Survey.md`](Survey/Stakeholder_Survey.md)
 
 ## Team
 
