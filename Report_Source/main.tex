@@ -1,0 +1,1197 @@
+% =====================================================================
+%  FireLine Bot: A Line-Following Firefighting Robot
+%  Final Lab Project Report, Team Cog Lords, CSE, University of Asia Pacific
+%  Compile on Overleaf with pdfLaTeX (Menu > Compiler > pdfLaTeX).
+% =====================================================================
+\documentclass[12pt,a4paper,oneside]{report}
+
+% ---------- Packages ----------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage[table]{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,shapes.misc,arrows.meta,positioning,calc,fit}
+\usepackage{titlesec}
+\usepackage{adjustbox}
+\usepackage[hidelinks]{hyperref}
+
+\onehalfspacing
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\graphicspath{{figures/}}
+
+% ---------- Colours ----------
+\definecolor{fireRed}{HTML}{C0392B}
+\definecolor{fireOrange}{HTML}{E67E22}
+\definecolor{planC}{HTML}{8E44AD}
+\definecolor{designC}{HTML}{2980B9}
+\definecolor{buildC}{HTML}{27AE60}
+\definecolor{testC}{HTML}{E67E22}
+\definecolor{rowGrey}{HTML}{F2F2F2}
+\definecolor{codeBg}{HTML}{F7F7F7}
+\definecolor{codeKw}{HTML}{1F4E9E}
+\definecolor{codeCm}{HTML}{6A737D}
+\definecolor{codeStr}{HTML}{A33A00}
+
+% ---------- Chapter heading style (like the pre-defense template) ----------
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries}{\Large Chapter \thechapter}{6pt}{\huge}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+
+% ---------- Notes under figures and tables ----------
+\newcommand{\fignote}[1]{\par\vspace{3pt}{\small\itshape #1\par}}
+
+% ---------- Placeholder marker: delete every red item before submitting ----------
+\newcommand{\TODO}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+\newcommand{\XX}{\textcolor{red}{\textbf{XX}}}
+
+% ---------- Code style ----------
+\lstdefinestyle{arduino}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{codeKw}\bfseries,
+  commentstyle=\color{codeCm}\itshape,
+  stringstyle=\color{codeStr},
+  backgroundcolor=\color{codeBg},
+  frame=single, rulecolor=\color{black!25},
+  numbers=left, numberstyle=\tiny\color{black!50}, numbersep=6pt,
+  breaklines=true, breakatwhitespace=false,
+  showstringspaces=false, tabsize=2,
+  columns=fullflexible, keepspaces=true,
+  morekeywords={uint8_t,int8_t,bool,Servo,enum,constrain,millis,digitalRead,digitalWrite,analogWrite,pinMode}
+}
+\lstdefinestyle{pseudo}{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codeBg},
+  frame=single, rulecolor=\color{black!25},
+  numbers=none, breaklines=true, columns=fullflexible, keepspaces=true,
+  showstringspaces=false
+}
+\lstset{style=arduino}
+
+% ---------- TikZ styles ----------
+\tikzset{
+  >={Stealth[length=2.2mm]},
+  term/.style={rounded rectangle, draw, thick, fill=black!8, minimum height=7mm, minimum width=24mm, font=\small\bfseries},
+  proc/.style={rectangle, rounded corners=2pt, draw, thick, fill=designC!10, text width=44mm, align=center, minimum height=8mm, font=\small},
+  fireproc/.style={proc, fill=fireRed!12},
+  dec/.style={diamond, draw, thick, fill=fireOrange!15, aspect=2.1, inner sep=1pt, text width=20mm, align=center, font=\small},
+  flow/.style={->, thick},
+  lab/.style={font=\scriptsize\bfseries, fill=white, inner sep=1pt},
+  st/.style={rectangle, rounded corners=6pt, draw, thick, minimum width=27mm, minimum height=11mm, align=center, font=\small},
+}
+
+\begin{document}
+
+% =====================================================================
+%  TITLE PAGE
+% =====================================================================
+\pagenumbering{alph}
+\begin{titlepage}
+\centering
+{\Large\bfseries University of Asia Pacific\par}
+\vspace{2pt}
+{\large Department of Computer Science \& Engineering\par}
+\vspace{2.4cm}
+{\huge\bfseries FireLine Bot: A Line-Following\\[4pt] Firefighting Robot\par}
+\vspace{10pt}
+{\large\itshape Follows the line, finds the fire, puts it out\par}
+\vspace{1.6cm}
+{\large Team: \textbf{Cog Lords}\par}
+\vspace{0.8cm}
+{\large by\par}
+\vspace{0.5cm}
+\begin{tabular}{c}
+\textbf{Jannatul Ferdoushi Islam}\\ Roll: 23101119\\[8pt]
+\textbf{Swagoto Utsab Singha Roy}\\ Roll: 23101124\\[8pt]
+\textbf{Lamiya Zaman}\\ Roll: 23101132\\[8pt]
+\textbf{Riya Mone}\\ Roll: 23101153
+\end{tabular}
+\vfill
+{\large Supervised by:\par}
+\vspace{4pt}
+{\large\bfseries Dr. Nazmun Nahid\par}
+{Assistant Professor, CSE, UAP\par}
+\vspace{1.2cm}
+{\large November 2026\par}
+\end{titlepage}
+
+\pagenumbering{roman}
+\setcounter{page}{2}
+
+% =====================================================================
+%  ABSTRACT
+% =====================================================================
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+Small fires in kitchens, corridors and electrical rooms grow quickly, and the first person to reach one usually has to walk into heat and smoke. This report presents \textbf{FireLine Bot}, a low-cost robot that patrols a marked floor route and puts out small flames it finds along the way. An Arduino UNO reads a five-channel IR line array and steers two N20 gear motors with a PID controller that runs every 5\,ms. Three IR flame sensors (left, centre and right) watch the path at the same time. A flame only counts once it shows up in four consecutive readings, which takes 20\,ms and filters out noise. The robot then brakes, turns a servo-mounted nozzle toward the flame and switches on a mini water pump while the nozzle sweeps $\pm15^\circ$. It sprays until no flame is seen for one second, pauses to check again, and makes up to three attempts before it resumes the line. The design followed a stakeholder survey of 30 respondents. In it, 83.3\% found a floor-line route practical, 80.0\% ranked fast response among their top three priorities and 73.3\% ranked reliable flame detection. On a black-tape test track the prototype followed the line, stopped at a lit match, sprayed it out and returned to patrol. The purchased parts cost Tk 2,726, with the Arduino UNO provided by the lab.
+
+\vspace{6pt}
+\textbf{Keywords:} line-following robot, firefighting robot, PID control, IR flame sensor, Arduino UNO, servo nozzle
+
+% =====================================================================
+%  FRONT MATTER LISTS
+% =====================================================================
+\tableofcontents
+\listoffigures
+\listoftables
+
+\clearpage
+\pagenumbering{arabic}
+
+% =====================================================================
+%  CHAPTER 1  INTRODUCTION
+% =====================================================================
+\chapter{Introduction}
+
+\section{Background and Motivation}
+Most building fires start small. A pan left on the stove, a loose wire in a switch room, a spark near a store shelf: in the first minute these can be handled with a little water. The trouble is that someone has to notice the fire and then go near it. In our stakeholder survey (Section~\ref{sec:survey1}), 36.7\% of respondents named late detection as the biggest reason a safe first response gets delayed, and 73.3\% rated walking up to a small fire as moderate to very high risk for staff and guards.
+
+A robot that patrols the risky areas could close both gaps. It sees the flame early because it's already there, and it takes the first hit of heat instead of a person. Free-roaming robots wander, though. A kitchen or an electrical room needs a planned, repeatable route, and the simplest way to give a cheap robot that route is a line on the floor.
+
+FireLine Bot is built around this idea. It follows a black line with an IR sensor array and PID steering. While it drives, three flame sensors scan ahead. When a flame is confirmed, the robot stops, aims a servo nozzle, sprays water from a small on-board tank and then goes back to its patrol.
+
+\section{Problem Statement}
+The project responds to four connected problems:
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Late detection:} small fires in kitchens and electrical rooms grow fast, and nobody may notice them until they are no longer small.
+  \item \textbf{Risky first response:} staff and guards have to approach the fire themselves and face heat and smoke before help arrives.
+  \item \textbf{Weak sensing in existing robots:} many low-cost Arduino firefighting robots use only one or two flame sensors and are tested on a candle at 15\,cm or closer.
+  \item \textbf{No fixed path:} robots that roam freely cover a room unevenly, while high-risk zones need the same route checked again and again.
+\end{enumerate}
+Put simply, we could not find a low-cost, locally buildable robot that patrols a fixed route, confirms a flame with more than one sensor and sprays it out without any outside trigger.
+
+\section{Objectives of the Project}
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Line-following navigation:} follow a marked floor route with an IR sensor array so the robot can patrol kitchens, corridors and electrical rooms.
+  \item \textbf{Reliable flame detection:} use three flame sensors (left, centre, right) for multi-angle confirmation and fewer false alarms.
+  \item \textbf{Targeted extinguishing:} aim a servo-swept nozzle toward the detected flame and switch the pump to spray water at it.
+  \item \textbf{Low-cost build:} finish the prototype under Tk 4,000 using a lab-provided Arduino UNO and reused parts.
+\end{enumerate}
+
+\section{Scope of the Work}
+This project covers the hardware layout, wiring, power stage and firmware of one working prototype, plus a stakeholder survey used to shape the design.
+
+The prototype follows a black line on a light floor, crosses junctions, recovers when the line slips off the array, and runs a full aim--spray--check--retry cycle for each fire. It doesn't sound an alarm, avoid obstacles or send any remote alert. Those were raised by survey respondents and are left as future work (Chapter~\ref{ch:conclusion}).
+
+\section{Expected Outcomes}
+\begin{itemize}[leftmargin=*]
+  \item A working robot that follows a taped route and puts out a small flame placed beside it.
+  \item A single, non-blocking Arduino program covering PID line following, flame confirmation, nozzle aiming and pump control, with serial commands for tuning and wiring checks.
+  \item A survey-backed list of design decisions.
+  \item A circuit diagram and a bill of materials that someone else could rebuild from parts sold in Dhaka's electronics markets.
+\end{itemize}
+
+\section{Impacts of the Project}
+\subsection{Impact on Societal and Cultural Issues}
+Market buildings, hostels and small factories in Bangladesh often have one guard covering many rooms. A patrol robot gives that guard an extra pair of eyes in the riskiest corners and takes away the most dangerous step, walking up to the flame.
+
+\subsection{Impact on Health, Safety, and Legal Issues}
+The robot is meant to reach a fire before people do, so fewer people breathe smoke or get burned trying to put it out. It only carries water, which suits paper, wood and cloth fires. Water must not be sprayed on live electrical equipment or oil fires, so in a real electrical room the nozzle would need a suitable dry agent. It's a first-response aid. It doesn't replace smoke alarms, extinguishers or the fire service.
+
+\subsection{Impact on Environment and Sustainability Issues}
+The water tank is a reused plastic jar and the nozzle is cut from an old pen body. Every module is a standard breakout board, so one faulty part can be swapped without throwing away the whole robot. The 18650 cells are rechargeable, which means no disposable batteries.
+
+\subsection{Impact on Economic Issues}
+The purchased parts come to Tk 2,726, and the most expensive single item is a pair of gear motors. A small business could afford one robot per risky area. Putting a fire out while it's still small also avoids the much larger cost of damaged stock, wiring and rooms.
+
+% =====================================================================
+%  CHAPTER 2  BACKGROUND AND LITERATURE REVIEW
+% =====================================================================
+\chapter{Background and Literature Review}
+
+\section{Preliminaries}
+
+\subsection*{Line Following with an IR Array}
+An IR line sensor shines infrared light at the floor and measures what bounces back. A black line absorbs most of it while a light floor reflects it, so each channel gives a simple on/off answer. With five channels in a row, the robot can tell how far the line has drifted to the left or right, not just whether it's still underneath.
+
+\subsection*{PID Control}
+A PID controller turns an error into a correction. The proportional term reacts to the current error, the integral term to the error that has built up over time, and the derivative term to how fast the error is changing~\cite{astrom1995pid}. In a line follower the error is the line's offset from the centre, and the correction is added to one wheel's speed and taken away from the other.
+
+\subsection*{IR Flame Sensors}
+A flame gives off strong infrared light in the 760--1100\,nm band. The flame modules used here have an IR photodiode, a comparator and a small trim potentiometer. When the IR level passes the trimmer's threshold, the digital output goes LOW. One module sees a cone in front of it, so three modules pointed left, centre and right cover a wider arc.
+
+\subsection*{Servo Nozzle and MOSFET Pump Switch}
+A hobby servo turns to an angle set by a 50\,Hz pulse, which makes it an easy way to aim a nozzle. The mini water pump draws more current than an Arduino pin can supply. It is switched by an IRFZ44N MOSFET on the low side, and a flyback diode across the pump absorbs the voltage spike when it turns off.
+
+\section{Related Works / Existing Systems}
+Six firefighting-robot studies were reviewed in detail. Four of them focus on fire detection and spraying, and two combine line following with firefighting.
+
+\subsection*{Arduino Controlled Fire Detection Robot (Anuradha et al.)}
+Anuradha et al.~\cite{anuradha2023} describe an Arduino UNO robot with three flame sensors facing front, left and right. Each sensor is read three times and averaged before the next reading, and the robot stays still until a flame is sensed. It then stops, runs the pump and keeps checking until the flame is gone. The paper describes the design and method but gives no measured test data, and there is no gas sensor or alert system.
+
+\subsection*{Advancing Autonomous Firefighting Robot (Edozie et al.)}
+Edozie et al.~\cite{edozie2024} simulated their design in Proteus and then built it with an IR flame sensor, servo motors and a submersible pump, powered by three lithium cells. When the flame is more than 100\,mm away the robot drives toward it, and it stops and sprays once it is within 15\,cm. Testing used a candle flame. That's a single sensor tested at very close range.
+
+\subsection*{Low-cost Autonomous Firefighting Robot (Shehu et al.)}
+Shehu et al.~\cite{shehu2024} used an Arduino UNO with two IR flame sensors, an L298N driver, a relay-switched pump on a servo and a buzzer, checked first in Proteus and then in hardware. With two sensors the robot covered three directions, and the servo swings the nozzle while spraying. Testing was limited to a candle, the tank size isn't stated, and there's no gas sensor or SMS alert.
+
+\subsection*{Firefighting Robot with Bluetooth and MQ-2 (Turai et al.)}
+Turai et al.~\cite{turai2025} built an Arduino Nano robot with three IR flame sensors (left, right and front), an ultrasonic sensor for obstacles, a servo-mounted pump and an MQ-2 gas sensor. When it finds fire or a gas leak, it sounds a buzzer and sends the status to a smartphone over Bluetooth. It detected and put out fires in all three directions. It still roams freely, with no fixed route.
+
+\subsection*{Line Follower Fire Extinguisher with Bluetooth (Bintoro et al.)}
+Bintoro et al.~\cite{bintoro} combined an Arduino Mega 2560 and an Arduino Uno. A flame sensor is fixed in the room rather than on the robot, and it sends a fire alert over Bluetooth. Only then does the robot leave its base and follow a black line to the fire. They tested it on a 3\,m\,$\times$\,3\,m track with three rooms and a candle flame.
+
+\subsection*{Line Follower Emergency Rescue Robot (Tonmoy)}
+Tonmoy~\cite{tonmoy} describes an Arduino robot that follows a black line and detects fire with a temperature sensor. It waits until heat rises and a transmitter sends it a signal. The test setup is not stated in the abstract.
+
+\subsection*{Other Navigation Approaches}
+Two further works show different ways of getting to a fire. Pandey et al.~\cite{pandey2022} designed a caterpillar-wheeled, differential-drive robot meant to reach fires over rough ground. Sivaram Kumar and Rajasekaran~\cite{sivaram2012} planned the path for a forest-fire robot on a grid of cells using the equation of a straight line between the robot and the fire, swapping in neighbouring cells to avoid obstacles. Both need either heavy mechanics or a map and a fire location sent from outside. A taped line is much cheaper, and it suits indoor rooms whose layout doesn't change.
+
+\section{Comparative Analysis of Related Works}
+Table~\ref{tab:compare} puts the reviewed robots side by side on the features that matter for an indoor patrol robot.
+
+{\small
+\rowcolors{2}{rowGrey}{white}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{3.6cm}}
+\caption{Comparison of related works and FireLine Bot}\label{tab:compare}\\
+\toprule
+\textbf{Study} & \textbf{Navigation} & \textbf{Fire detection} & \textbf{Extinguishing} & \textbf{Test / limitation}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Study} & \textbf{Navigation} & \textbf{Fire detection} & \textbf{Extinguishing} & \textbf{Test / limitation}\\
+\midrule
+\endhead
+Anuradha et al.~\cite{anuradha2023} & Free movement, no line & 3 flame sensors (F, L, R), averaged & Water pump & No measured test data; no alert\\
+Edozie et al.~\cite{edozie2024} & Free movement, no line & IR flame sensor & Servo + water pump & Candle; stops within 15\,cm\\
+Shehu et al.~\cite{shehu2024} & Free movement, no line & 2 IR sensors & Sweeping servo nozzle, buzzer & Candle only; tank size not given\\
+Turai et al.~\cite{turai2025} & Ultrasonic obstacle avoidance, no line & 3 IR sensors + MQ-2 gas & Servo pump, buzzer, Bluetooth alert & No fixed route\\
+Bintoro et al.~\cite{bintoro} & Black line & Flame sensor fixed in the room & Not stated & Needs Bluetooth alert to start; 3\,m\,$\times$\,3\,m track, candle\\
+Tonmoy~\cite{tonmoy} & Black line & Temperature sensor & Not stated & Waits for transmitter signal\\
+\textbf{FireLine Bot (ours)} & \textbf{Black line, 5-ch IR + PID} & \textbf{3 flame sensors on the robot, 4-sample check} & \textbf{Servo-swept nozzle, pump, up to 3 attempts} & \textbf{Small taped track, lit match; no alarm yet}\\
+\bottomrule
+\end{longtable}
+}
+\fignote{Only FireLine Bot follows a fixed route while carrying its own flame sensors. The two line-following robots start only after an outside trigger, and the free-moving robots have no planned path. Turai et al. is the only one with both a gas sensor and a phone alert.}
+
+Our robot finds fire by itself. Both line followers in the table need extra hardware to start: Bintoro et al. rely on a Bluetooth alert from a sensor in the room, and Tonmoy's robot waits for a transmitter signal. FireLine Bot is already moving along its route and reacts the moment its own sensors confirm a flame.
+
+The comparison also shows where we fall short. Bintoro et al. tested on a 3\,m\,$\times$\,3\,m track with three rooms, while we tested on a smaller taped track. We also have no remote alert or room monitoring.
+
+\section{Research Gap / Limitations of Existing Methods}
+Four gaps came out of the review:
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{No fixed patrol.} The robots that carry their own flame sensors~\cite{anuradha2023,edozie2024,shehu2024,turai2025} move freely or avoid obstacles. None of them checks the same high-risk spots on a planned route.
+  \item \textbf{Outside trigger needed.} The line-following robots~\cite{bintoro,tonmoy} sit idle until a fixed sensor or transmitter tells them where the fire is. If that link fails, the robot never leaves.
+  \item \textbf{Few sensors and weak confirmation.} Single- and dual-sensor designs~\cite{edozie2024,shehu2024} react to the first reading, and even the three-sensor designs~\cite{anuradha2023,turai2025} only average a few readings. A stray IR reflection can stop the robot for nothing.
+  \item \textbf{One-shot spraying.} The reviewed robots spray once and stop. None describes checking whether the flame is really out and trying again if it isn't.
+\end{enumerate}
+FireLine Bot tackles all four. It patrols a taped route (gap 1), carries its own sensors so it needs no trigger (gap 2), requires four consecutive flame readings from three sensors (gap 3), and pauses after spraying to look again, with up to three attempts (gap 4). It does not yet match Turai et al. on gas sensing or phone alerts.
+
+\section{Summary}
+Existing low-cost firefighting robots either roam without a route or follow a line only after something else spots the fire. FireLine Bot joins line following, on-board multi-sensor flame confirmation and a check-and-retry spray cycle in one Arduino UNO robot.
+
+% =====================================================================
+%  CHAPTER 3  SYSTEM ANALYSIS AND DESIGN
+% =====================================================================
+\chapter{System Analysis and Design}
+
+\section{Requirement Analysis}
+The main users are the people responsible for a building: guards, lab assistants and building managers. They want small fires handled before anyone has to walk into them. We took the requirements from the problem statement, the gaps in Chapter~2 and a stakeholder survey.
+
+\subsection{Stakeholder Survey: Needs Assessment}\label{sec:survey1}
+The survey was a structured questionnaire with 10 close-ended and 4 open-ended questions, taking 8--12 minutes each, and the responses were collected in Google Forms. Stakeholders included students, lab assistants, fire fighters and building managers, with a residential-cum-market manager as the main stakeholder. We collected 30 responses, and every close-ended question shown here was answered by all 30. The full question list is in Appendix~\ref{app:survey1}. Figures~\ref{fig:s1a}--\ref{fig:s1c} are the response summaries exported from the survey form.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{survey1_q1_q4.jpg}
+  \caption{Stakeholder survey, Q1--Q4: fire risk on the premises}
+  \label{fig:s1a}
+  \fignote{76.7\% are very or somewhat concerned about small fires, and kitchens (33.3\%) and electrical or server rooms (30.0\%) lead the list of risky areas. Late detection is the biggest single cause of delay (36.7\%), and 73.3\% rate approaching a small fire as moderate or very high risk.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{survey1_q6_q9.jpg}
+  \caption{Stakeholder survey, Q6--Q9: line following and first response}
+  \label{fig:s1b}
+  \fignote{83.3\% find a floor-line robot very or somewhat practical, but 63.4\% say routes are blocked at least sometimes. No single floor problem dominates: dust (30.0\%), water (26.7\%) and worn markings (26.7\%) are close. Sounding an alarm is the most popular first action (40.0\%).}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\linewidth]{survey1_q10.jpg}
+  \caption{Stakeholder survey, Q10: top three priorities for the robot}
+  \label{fig:s1c}
+  \fignote{Each respondent picked three. Fast response (24 of 30) and reliable flame detection (22) lead, followed by obstacle avoidance (18) and accurate line following (15). Only 3 respondents put alerts or notifications in their top three.}
+\end{figure}
+
+\subsection{Analysis of the Survey and Design Decisions}
+Table~\ref{tab:s1map} links each key finding to the design choice it led to and shows whether that choice is in the current prototype.
+
+{\small
+\rowcolors{2}{rowGrey}{white}
+\begin{longtable}{>{\raggedright\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{6.2cm}>{\raggedright\arraybackslash}p{1.6cm}}
+\caption{Survey findings mapped to design decisions}\label{tab:s1map}\\
+\toprule
+\textbf{Q} & \textbf{Key finding} & \textbf{Design decision} & \textbf{Status}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Q} & \textbf{Key finding} & \textbf{Design decision} & \textbf{Status}\\
+\midrule
+\endhead
+Q1, Q4 & 76.7\% concerned about small fires; 73.3\% see approaching one as risky & Robot goes to the fire instead of a person & Done\\
+Q2 & 63.3\% pick kitchens or electrical rooms & Route is taped through both kinds of area & Done\\
+Q3 & 36.7\% blame late detection & Flame sensors read every 5\,ms while the robot patrols & Done\\
+Q6 & 83.3\% find a floor line practical & Five-channel IR array with PID steering & Done\\
+Q10 & 50.0\% want accurate line following & Weighted error over 5 channels; PD gains tuned on the track & Done\\
+Q9 & 23.3\% want stop-and-confirm first & Robot brakes, confirms over 4 samples, then sprays & Done\\
+Q10 & 80.0\% want fast response & 5\,ms loop; 20\,ms to confirm; 300\,ms aim delay & Done\\
+Q10 & 73.3\% want reliable detection & Three sensors and a four-reading streak & Done\\
+Q8 & Dust 30.0\%, water 26.7\%, worn markings 26.7\% & Sensor level is set in code and checked with the \texttt{t} command & Partly\\
+Q9 & 40.0\% want an alarm first; 16.7\% want staff notified & Buzzer before spraying; alert to staff & Future\\
+Q3, Q7, Q10 & 26.7\% blame blocked routes; 63.4\% see them at least sometimes; 60.0\% want obstacle avoidance & Ultrasonic obstacle check on the route & Future\\
+\bottomrule
+\end{longtable}
+}
+\fignote{Eight findings shaped features that are already in the prototype. The alarm and obstacle avoidance are carried forward to future work.}
+
+Three results stand out. First, the core idea holds up: 83.3\% think a robot on a floor line is practical, and the top two priorities (fast response, reliable detection) are exactly what the firmware is tuned for.
+
+Second, respondents didn't agree on the first action. An alarm (40.0\%) beat stop-and-confirm (23.3\%), moving closer to spray (20.0\%) and notifying staff (16.7\%). We chose stop-and-confirm because it also guards against false triggers, and an alarm can be added without changing the rest of the logic. Oddly, only 10.0\% put alerts in their top three priorities, so people seem to want an alarm at the moment of detection but rank it below speed and reliability overall.
+
+Third, blocked routes came up twice. They were the second biggest cause of delay (26.7\%), and 60.0\% placed obstacle avoidance in their top three. That is the clearest gap between what people asked for and what the prototype does.
+
+\subsection{Functional Requirements}
+Table~\ref{tab:fr} lists what the robot must do. Each requirement matches behaviour in the firmware and is checked in Table~\ref{tab:verify}.
+
+{\small
+\rowcolors{2}{rowGrey}{white}
+\begin{longtable}{>{\bfseries}p{1.1cm}>{\raggedright\arraybackslash}p{13.3cm}}
+\caption{Functional Requirements}\label{tab:fr}\\
+\toprule
+\textbf{ID} & \textbf{Description}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Description}\\
+\midrule
+\endhead
+FR1 & The robot shall follow a black line using the five-channel IR array and a PID controller updated every 5\,ms.\\
+FR2 & When all five sensors see black (a crossing), the robot shall drive straight; if this lasts over 400\,ms, it shall stop.\\
+FR3 & When the line leaves the array, the robot shall turn toward the side where it last saw the line and stop if the line is still lost after 800\,ms.\\
+FR4 & The robot shall treat a flame as real only when at least one flame sensor reports it in 4 consecutive readings (20\,ms).\\
+FR5 & On a confirmed flame, the robot shall brake and turn the nozzle to the flame's direction (120$^\circ$ left, 90$^\circ$ centre, 60$^\circ$ right, averaged) for 300\,ms before spraying.\\
+FR6 & While spraying, the pump shall stay on and the nozzle shall sweep $\pm15^\circ$; the fire is out when no flame is seen for 1\,s, and one attempt shall last at most 6\,s.\\
+FR7 & After a 6\,s attempt, the robot shall switch the pump off for 1\,s and check again, with up to 3 attempts per fire.\\
+FR8 & When resuming, the robot shall centre the nozzle, reset the PID state and timers, and ignore flames for 2\,s while it drives away.\\
+FR9 & On power-up, the pump shall stay off and the robot shall wait 3\,s with a blinking LED before it starts.\\
+FR10 & The robot shall accept serial commands to change $K_p$, $K_i$, $K_d$, base and maximum speed, start and stop, print telemetry, and test each motor and the pump.\\
+\bottomrule
+\end{longtable}
+}
+\fignote{FR1--FR3 cover navigation, FR4--FR8 the fire cycle, and FR9--FR10 start-up and tuning.}
+
+\subsection{Non-Functional Requirements}
+Table~\ref{tab:nfr} lists the quality limits on safety, timing, power and cost.
+
+{\small
+\rowcolors{2}{rowGrey}{white}
+\begin{longtable}{>{\bfseries}p{1.3cm}>{\raggedright\arraybackslash}p{13.1cm}}
+\caption{Non-Functional Requirements}\label{tab:nfr}\\
+\toprule
+\textbf{ID} & \textbf{Description}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Description}\\
+\midrule
+\endhead
+NFR1 & \textbf{Fire priority:} the flame check shall run before line following in every sample, so a fire always takes over.\\
+NFR2 & \textbf{Non-blocking timing:} the patrol and fire cycle shall not use \texttt{delay()}; all timing uses \texttt{millis()}.\\
+NFR3 & \textbf{Safe start:} the pump pin shall be driven LOW before it becomes an output, so the pump never squirts at power-up.\\
+NFR4 & \textbf{Fail-safe inputs:} line and flame inputs shall use pull-ups, so an unplugged sensor reads ``no line'' and ``no fire''.\\
+NFR5 & \textbf{Driver protection:} the motor driver shall be fed from the LM2596 buck output (about 6\,V), never straight from the 12.6\,V battery, since it is rated for 10\,V.\\
+NFR6 & \textbf{Cost:} the purchased parts shall stay under Tk 4,000.\\
+NFR7 & \textbf{Tunability:} gains, speeds and timing constants shall be changeable over serial or in one block at the top of the code.\\
+\bottomrule
+\end{longtable}
+}
+\fignote{NFR1 and NFR3 are the safety rules. NFR5 protects the hardware, and NFR6 keeps the robot affordable.}
+
+\section{System Overview / Architecture}
+
+\subsection{High-Level Architecture}
+The system has three parts: inputs, a controller and actuators (Figure~\ref{fig:block}). The IR array and the three flame sensors feed the Arduino UNO. The UNO drives the motors through a dual motor driver, aims the nozzle with the servo, and turns the pump on and off through a MOSFET switching stage.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{embedded_system_diagram.png}
+  \caption{Embedded System Diagram}
+  \label{fig:block}
+  \fignote{Both sensor groups go into the UNO on the left, and three output chains leave it on the right: movement, nozzle direction and water spraying.}
+\end{figure}
+
+\subsection{Circuit Diagram}
+Figure~\ref{fig:circuit} shows the full wiring, drawn in Cirkit Designer. The IR array goes to analog pins A0--A4, used as digital inputs. The flame sensors use D2, D4 and D7. The left motor uses D3 and D11 and the right motor D6 and D5. The servo signal is on D12 and the pump gate on D8. The 3-cell battery feeds the UNO's VIN through the switch, and it also feeds the LM2596 buck converter that powers the motor driver, the servo and the pump.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{circuit_diagram.png}
+  \caption{Robot Circuit Diagram}
+  \label{fig:circuit}
+  \fignote{The IR array is at the top, the three flame sensors on the left, the motor driver and N20 motors on the right, and the battery, switch, buck converter and pump stage (IRFZ44N, 200\,$\Omega$ resistors and flyback diode) along the bottom.}
+\end{figure}
+
+Table~\ref{tab:pins} gives the pin map exactly as it is set in the firmware.
+
+{\small
+\rowcolors{2}{rowGrey}{white}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{7.4cm}}
+\caption{Pin Map and Module Interfaces}\label{tab:pins}\\
+\toprule
+\textbf{Module} & \textbf{UNO pins} & \textbf{Notes}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Module} & \textbf{UNO pins} & \textbf{Notes}\\
+\midrule
+\endhead
+5-ch IR array S1--S5 & A0--A4 & Left to right seen from behind; reads 1 over the line\\
+Left motor (IN1, IN2) & D3, D11 & Timer2 PWM, about 490\,Hz\\
+Right motor (IN3, IN4) & D6, D5 & Timer0 PWM, about 980\,Hz\\
+Flame sensors L, C, R & D2, D4, D7 & Digital DO, LOW when a flame is seen\\
+Servo signal & D12 & \texttt{Servo.h} on Timer1, powered from the buck rail\\
+Pump MOSFET gate & D8 & 200\,$\Omega$ to the IRFZ44N gate; HIGH = pump on\\
+Status LED & D13 (built-in) & Blinks in countdown, steady when tracking, fast blink at a fire\\
+Battery (3S, 11.1--12.6\,V) & VIN & Through the SPST switch\\
+\bottomrule
+\end{longtable}
+}
+\fignote{The mini driver has no enable pins, so PWM goes straight to the IN pins. D9 and D10 are left free because the servo library takes over Timer1.}
+
+\section{Summary}
+FireLine Bot is an Arduino UNO with two sensor groups and three output chains. The survey confirmed that a floor-line patrol makes sense and pushed us toward fast response and reliable detection. It also pointed to an alarm and obstacle avoidance as the main missing features.
+
+% =====================================================================
+%  CHAPTER 4  ROBOT STRUCTURE, HARDWARE SETUP AND BUDGET
+% =====================================================================
+\chapter[Robot Structure, Hardware Setup and Budget]{Robot Structure, Hardware Setup\\and Budget}
+
+\section{Robot Structure}
+The robot is built on a clear acrylic chassis with two N20 gear motors at the back and the IR array at the front (Figure~\ref{fig:layout}). The UNO sits in the middle of the top deck. The water jar is behind it, over the drive wheels, so its weight presses the wheels onto the floor. The servo and nozzle are at the front with the three flame sensors fanned out below them. The battery pack, buck converter and motor driver are mounted underneath, which keeps the heavy cells low.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[t]{0.49\linewidth}
+    \centering\includegraphics[width=\linewidth]{robot_top.jpg}
+    \caption{Top side view}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.49\linewidth}
+    \centering\includegraphics[width=\linewidth]{robot_bottom.jpg}
+    \caption{Underside view}
+  \end{subfigure}
+  \caption{Hardware design and component layout}
+  \label{fig:layout}
+  \fignote{Top side: (1) Arduino UNO, (2) servo with the reused nozzle pipe, (3) flame sensor modules, (4) reused jar tank with the water pump. Underside: (5) battery pack of three 18650 cells, (6) five-channel IR sensor array, (7) two DC motors with wheels, (8) DC buck converter.}
+\end{figure}
+
+\section{Hardware Components}
+Table~\ref{tab:hw} lists every part and the job it does.
+
+{\small
+\rowcolors{2}{rowGrey}{white}
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{2.2cm}>{\centering\arraybackslash}p{0.8cm}>{\raggedright\arraybackslash}p{6.6cm}}
+\caption{Hardware Components}\label{tab:hw}\\
+\toprule
+\textbf{Component} & \textbf{Interface} & \textbf{Qty} & \textbf{Role in FireLine Bot}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Component} & \textbf{Interface} & \textbf{Qty} & \textbf{Role in FireLine Bot}\\
+\midrule
+\endhead
+\multicolumn{4}{l}{\textit{Processing}}\\
+Arduino UNO + USB cable & -- & 1 + 1 & Main controller (lab-provided)\\
+\multicolumn{4}{l}{\textit{Sensing}}\\
+5-channel IR line sensor array (HW-871) & Digital $\times$5 & 1 & Tracks the floor line\\
+IR flame sensor module & Digital & 3 & Left, centre and right flame sensing\\
+\multicolumn{4}{l}{\textit{Drive}}\\
+Dual motor driver (MX1508, mini L298N) & PWM $\times$4 & 1 & Drives both motors forward and reverse\\
+N20 gear motor + wheel & Motor & 2 & Differential drive\\
+\multicolumn{4}{l}{\textit{Fire suppression}}\\
+SG90 micro servo & PWM & 1 & Aims and sweeps the nozzle\\
+Mini submersible water pump & Power & 1 & Pumps water to the nozzle\\
+Reused jar tank + pen nozzle pipe & -- & 2 & Water storage and spray tip\\
+IRFZ44N MOSFET, flyback diode, 200\,$\Omega$ resistors & D8 & -- & Low-side pump switch\\
+\multicolumn{4}{l}{\textit{Power and structure}}\\
+18650 Li-ion cell & Power & 3 & 3S pack, 11.1--12.6\,V\\
+3-cell battery holder & Power & 1 & Holds the pack\\
+LM2596 DC buck converter & Power & 1 & About 6\,V rail for driver, servo and pump\\
+SPST switch & Power & 1 & Main power switch\\
+Acrylic chassis / base board & -- & 1 & Holds every module\\
+\bottomrule
+\end{longtable}
+}
+\fignote{Parts are grouped by their place in the block diagram. The pump switching parts were not listed separately in the purchase budget.}
+
+\section{Power and Wiring}
+The robot runs from three 18650 cells in series. Fully charged, they give about 12.6\,V. That goes through the main switch to the UNO's VIN, where the on-board regulator makes 5\,V for the logic and the sensors. The same pack feeds an LM2596 buck converter set to the motor voltage (about 6\,V). This rail powers the motor driver, the servo and the pump. The driver is only rated for 10\,V, so it must never see the battery directly. All grounds (battery, buck converter, driver and UNO) are joined.
+
+The pump is a low-side switch. D8 drives the IRFZ44N gate through a 200\,$\Omega$ resistor, and a diode across the pump catches the kick-back when it stops.
+
+\section{Budget Estimation}
+Parts were bought from local electronics shops. The UNO and its USB cable came from the lab, and the tank and nozzle were reused, so those cost nothing.
+
+{\small
+\rowcolors{2}{rowGrey}{white}
+\begin{longtable}{>{\centering\arraybackslash}p{0.6cm}>{\raggedright\arraybackslash}p{6.2cm}>{\raggedright\arraybackslash}p{3cm}>{\centering\arraybackslash}p{1cm}>{\raggedleft\arraybackslash}p{2.2cm}}
+\caption{Actual Project Budget}\label{tab:budget}\\
+\toprule
+\textbf{\#} & \textbf{Item} & \textbf{Category} & \textbf{Qty} & \textbf{Cost (Tk)}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{\#} & \textbf{Item} & \textbf{Category} & \textbf{Qty} & \textbf{Cost (Tk)}\\
+\midrule
+\endhead
+1 & N20 motors + wheels & Drive & 2 & 960\\
+2 & 5-channel IR line sensor array (HW-871) & Sensing & 1 & 350\\
+3 & 18650 batteries & Power & 3 & 300\\
+4 & Mini water pump & Fire suppression & 1 & 220\\
+5 & Dual motor driver (MX1508, mini L298N) & Drive & 1 & 220\\
+6 & Flame sensor modules & Sensing & 3 & 210\\
+7 & SG90 micro servo & Fire suppression & 1 & 210\\
+8 & Robot chassis or base board & Structure & 1 & 110\\
+9 & DC buck converter (LM2596) & Power & 1 & 75\\
+10 & 3-cell battery holder & Power & 1 & 65\\
+11 & SPST switch & Power & 1 & 6\\
+12 & Arduino UNO + USB cable (lab-provided) & Processing & 2 & 0\\
+13 & Reused jar tank + home-cut nozzle pipe & Fire suppression & 2 & 0\\
+\midrule
+\multicolumn{3}{l}{\textbf{Total purchased cost}} & \textbf{20} & \textbf{2,726}\\
+\bottomrule
+\end{longtable}
+}
+\fignote{Costs are line totals for each item. The motors and the IR array are the two biggest purchases, and the lab-provided UNO keeps the total low.}
+
+\subsection*{Cost Analysis}
+The drive system is the largest share. The two N20 motors and the driver together cost Tk 1,180 (43.3\%), and the motors alone are Tk 960 (35.2\%). Sensing (the IR array and three flame sensors) costs Tk 560 (20.5\%). The fire chain, servo plus pump, is only Tk 430 (15.8\%) because the tank and nozzle were reused. Power parts take Tk 446 (16.4\%) and the chassis Tk 110 (4.0\%).
+
+The total of Tk 2,726 is well under the Tk 4,000 target (NFR6). Buying an UNO clone (about Tk 520 in our earlier quote) would bring it to roughly Tk 3,250, which still leaves room for a buzzer and an ultrasonic sensor.
+
+% =====================================================================
+%  CHAPTER 5  ALGORITHM
+% =====================================================================
+\chapter{Algorithm}
+
+\section{Main Loop Workflow}
+All the robot's behaviour runs in one non-blocking loop that samples every 5\,ms (200\,Hz). Figure~\ref{fig:workflow} shows the order. Fire is checked first, so it always overrides line following. With no fire, the line error drives the PID. A lost line pushes the error to $\pm3$ toward the side where it was last seen, with an 800\,ms timeout. There's no END block, because the loop runs until the power is switched off.
+
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[proc/.append style={text width=36mm}, dec/.append style={text width=17mm, aspect=2}]
+  \node[term] (init) at (0,0) {Initialize};
+  \node[proc] (read) at (0,-14mm) {Read line and flame sensors};
+  \node[dec]  (fire) at (0,-33mm) {Fire\\detected?};
+  % fire branch (left)
+  \node[fireproc, text width=40mm] (spray)  at (-58mm,-54mm) {Stop, aim nozzle, spray};
+  \node[dec]      (out)    at (-58mm,-75mm) {Fire out?};
+  \node[fireproc] (reset)  at (-58mm,-96mm) {Pump OFF, reset PID,\\ignore flames briefly};
+  \node[fireproc] (resume) at (-58mm,-113mm) {Resume line following};
+  % line branch (right)
+  \node[dec]  (line) at (58mm,-54mm) {Line\\seen?};
+  \node[proc, text width=32mm] (pid)  at (36mm,-80mm) {Weighted error $\rightarrow$ PID $\rightarrow$ left \& right speed};
+  \node[proc, text width=32mm] (lost) at (82mm,-80mm) {Turn toward last side, stop if still lost};
+
+  \draw[flow] (init) -- (read);
+  \draw[flow] (read) -- (fire);
+  \draw[flow] (fire.west) -| node[lab, pos=0.3, above]{Yes} (spray.north);
+  \draw[flow] (fire.east) -| node[lab, pos=0.3, above]{No} (line.north);
+  \draw[flow] (spray) -- (out);
+  \draw[flow] (out.west) -- ++(-7mm,0) |- (spray.west);
+  \node[lab, rotate=90] at ($(out.west)+(-9.5mm,10mm)$) {No: retry (max 3)};
+  \draw[flow] (out) -- node[lab, right]{Yes} (reset);
+  \draw[flow] (reset) -- (resume);
+  \draw[flow] (line.west) -| node[lab, pos=0.3, above]{Yes} (pid.north);
+  \draw[flow] (line.east) -| node[lab, pos=0.3, above]{No} (lost.north);
+  % every path returns to the sensor read
+  \draw[thick] (resume.south) -- ++(0,-6mm) coordinate (b1);
+  \draw[thick] (pid.south) -- (b1 -| pid.south);
+  \draw[thick] (lost.south) -- (b1 -| lost.south);
+  \draw[thick] (b1 -| lost.south) -- (b1) -- ++(-34mm,0) coordinate (b2);
+  \draw[flow] (b2) |- (read.west);
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Robot Workflow Diagram (main loop)}
+\label{fig:workflow}
+\fignote{Each 5\,ms sample checks fire first. The red boxes are the fire cycle and the blue boxes are line following. Both paths return to the sensor read at the top.}
+\end{figure}
+
+\section{Pseudocode}
+The same logic is written below as pseudocode, line by line.
+
+\begin{lstlisting}[style=pseudo]
+START
+INITIALIZE line sensors and flame sensors
+SET pump OFF
+SET servo nozzle to centre
+BRAKE motors
+WAIT 3 seconds while LED blinks
+
+WHILE robot is powered ON DO
+    READ 5 line sensors
+    READ 3 flame sensors
+
+    IF flame detected 4 times in a row THEN
+        STOP motors
+        AIM nozzle at the flame
+        START water pump
+        SWEEP nozzle left and right
+        SPRAY until no flame for 1 second OR 6 seconds pass
+        IF fire extinguished THEN
+            STOP water pump
+            LOG "Fire Extinguished"
+        ELSE IF tries left THEN
+            STOP water pump and WAIT 1 second
+            RETRY from AIM nozzle
+        ELSE
+            STOP water pump
+            LOG "Fire Not Out"
+        END IF
+        RESET PID and IGNORE flames for 2 seconds
+        RESUME line following
+
+    ELSE IF all 5 line sensors on black THEN
+        DRIVE straight over the crossing
+        STOP if all on for more than 400 ms
+
+    ELSE IF line detected THEN
+        CALCULATE error from weighted average
+        CALCULATE PID correction
+        SET left speed  = base + correction
+        SET right speed = base - correction
+
+    ELSE
+        TURN toward last side of the line
+        STOP if line lost for more than 800 ms
+    END IF
+
+    SEND status to serial monitor
+END WHILE
+\end{lstlisting}
+
+\section{Line Error and PID Steering}
+Each IR channel gets a weight of $w = \{-2,-1,0,+1,+2\}$ from left to right. The error is the average weight of the channels that see the line:
+\begin{equation}
+  e_k = \frac{1}{n}\sum_{i \in \text{on}} w_i, \qquad e_k \in [-2, +2]
+\end{equation}
+With one or two neighbouring channels on, this gives nine positions in steps of 0.5. A positive error means the line is to the right.
+
+The controller runs once per 5\,ms sample, so the gains are per sample. The integral is clamped to stop wind-up, and the derivative goes through a first-order low-pass filter with $\alpha = 0.3$ to calm sensor jitter:
+\begin{align}
+  I_k &= \mathrm{clamp}\left(I_{k-1} + e_k,\; -50,\; 50\right)\\
+  D_k &= D_{k-1} + \alpha\left[(e_k - e_{k-1}) - D_{k-1}\right]\\
+  u_k &= K_p e_k + K_i I_k + K_d D_k
+\end{align}
+The correction is then split across the wheels and clamped:
+\begin{equation}
+  v_L = \mathrm{clamp}(v_0 + u_k,\, -80,\, 100), \qquad v_R = \mathrm{clamp}(v_0 - u_k,\, -80,\, 100)
+\end{equation}
+The tuned values are $K_p = 40$, $K_i = 0$, $K_d = 80$ and base speed $v_0 = 50$. With $K_i = 0$ it's effectively a PD controller. The negative lower limit lets the inner wheel reverse in tight turns, so the robot can pivot back onto a sharp curve.
+
+Two special cases sit around the PID. If all five channels see black, the robot is on a crossing and drives straight with $e = 0$. If no channel sees the line, the error is pushed to $\pm3$ toward the last known side so the robot turns harder to find it.
+
+\section{Fire Confirmation and Extinguishing}
+The three flame readings are packed into a 3-bit value (left, centre, right). A streak counter goes up while any bit is set and resets to zero when none is. A fire is confirmed when the streak reaches 4 (20\,ms) and the robot isn't inside the 2\,s ignore window that follows a resume.
+
+Once confirmed, the robot runs a small state machine (Figure~\ref{fig:states}). The aim angle is the average of 120$^\circ$, 90$^\circ$ and 60$^\circ$ for whichever sensors see the flame, and it keeps updating if the flame moves to another sensor.
+
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[node distance=14mm and 20mm]
+  \node[st, fill=designC!12] (follow) {FOLLOW\\\scriptsize line + PID};
+  \node[st, fill=fireOrange!18, right=30mm of follow] (aim) {AIM\\\scriptsize brake, turn nozzle};
+  \node[st, fill=fireRed!18, below=18mm of aim] (spray) {SPRAY\\\scriptsize pump on, sweep $\pm15^\circ$};
+  \node[st, fill=black!8, below=18mm of follow] (pause) {PAUSE\\\scriptsize pump off, look again};
+
+  \draw[flow] (follow) -- node[lab, above, align=center]{flame 4 samples\\in a row} (aim);
+  \draw[flow] (aim) -- node[lab, right, align=left]{after 300\,ms,\\attempts+1} (spray);
+  \draw[flow] (spray) -- node[lab, below]{6\,s passed} (pause);
+  \draw[flow] (pause.north east) -- node[lab, sloped, below]{flame, tries left} (aim.south west);
+  \draw[flow] (spray.east) -- ++(16mm,0) |- node[lab, pos=0.25, right, align=left]{no flame\\for 1\,s:\\``Fire out''} ($(follow.north)+(0,14mm)$) -- (follow.north);
+  \draw[flow] (pause.west) -- ++(-8mm,0) |- node[lab, pos=0.25, left, align=right]{no flame for 1\,s,\\or 3 tries used} (follow.west);
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Fire-mode state diagram}
+\label{fig:states}
+\fignote{The robot leaves FOLLOW only for a confirmed flame. It comes back from SPRAY when the flame is gone, or from PAUSE when the flame is gone or the three attempts are used up.}
+\end{figure}
+
+The pause matters. Water and steam can fool an IR sensor, so the pump is switched off for a second before the robot decides whether to spray again. When the robot leaves fire mode, it resets the PID and the lost-line timer. Without that, the old derivative would make it lurch, and the lost-line timer would think the line had been missing for the whole spray.
+
+\section{Key Code Snippets}
+Three functions carry the main logic. The full program is in Appendix~\ref{app:code}.
+
+\subsection*{Snippet 1: PID step}
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}
+void pidStep() {
+  integral = constrain(integral + error, -I_LIMIT, I_LIMIT);
+  dFiltered += D_FILTER * ((error - prevError) - dFiltered);
+  prevError = error;
+  float correction = Kp * error + Ki * integral + Kd * dFiltered;
+  // positive error = line to the right: speed up the left wheel
+  drive(constrain((int)(baseSpeed + correction), MIN_SPEED, maxSpeed),
+        constrain((int)(baseSpeed - correction), MIN_SPEED, maxSpeed));
+}
+// Kp = 40   Ki = 0   Kd = 80   base = 50   max = 100   min = -80
+\end{lstlisting}
+\end{minipage}
+The error is the weighted centroid of the sensors, from $-2$ to $+2$. The derivative is low-pass filtered, the integral is clamped, and the outputs saturate at $-80$ and $100$ so the inner wheel can reverse.
+
+\subsection*{Snippet 2: Fire check}
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}
+uint8_t readFlames() {              // left, centre, right
+  uint8_t bits = 0;
+  for (uint8_t i = 0; i < 3; i++)
+    bits = (bits << 1) | (digitalRead(FLAME_PINS[i]) == FLAME_LEVEL);
+  return bits;
+}
+bool fireConfirmed(unsigned long now) {
+  if (flameBits) { if (flameStreak < 255) flameStreak++; }
+  else flameStreak = 0;
+  return flameStreak >= FIRE_CONFIRM_SAMPLES &&  // 4 in a row
+         (long)(now - ignoreFireUntil) >= 0;     // not just resumed
+}
+// loop(): fire has priority over the line
+if (fireConfirmed(now)) startExtinguish(now);
+else { updateError(now); if (tracking) pidStep(); else brake(); }
+\end{lstlisting}
+\end{minipage}
+\texttt{fireConfirmed()} needs four flame readings in a row (20\,ms), so a single noisy reading can't stop the robot.
+
+\subsection*{Snippet 3: Spray and retry}
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}
+case AIM:    // nozzle turns to the flame first
+  if (inMode >= AIM_MS) { attempts++; pump(true); enterMode(SPRAY, now); }
+  break;
+case SPRAY:
+  if (now - lastFlameMs >= CLEAR_MS) resumeFollowing(now, true);    // out
+  else if (inMode >= MAX_SPRAY_MS) { pump(false); enterMode(PAUSE, now); }
+  break;
+case PAUSE:  // pump off: water/steam can fool the sensor, look again
+  if (inMode >= RETRY_PAUSE_MS) {
+    if (now - lastFlameMs >= RETRY_PAUSE_MS) resumeFollowing(now, true);
+    else if (attempts >= MAX_ATTEMPTS) resumeFollowing(now, false);
+    else enterMode(AIM, now);                                       // retry
+  }
+  break;
+\end{lstlisting}
+\end{minipage}
+\texttt{extinguishStep()} aims, sprays until there's no flame for 1\,s or 6\,s pass, pauses to check with the pump off, and retries up to three times.
+
+\section{Tuning Parameters}
+Every timing and gain value is a named constant at the top of the sketch. Table~\ref{tab:params} lists them.
+
+{\small
+\rowcolors{2}{rowGrey}{white}
+\begin{longtable}{>{\ttfamily\raggedright\arraybackslash}p{4.4cm}>{\raggedleft\arraybackslash}p{2cm}>{\raggedright\arraybackslash}p{7.6cm}}
+\caption{Firmware tuning parameters}\label{tab:params}\\
+\toprule
+\textrm{\textbf{Constant}} & \textbf{Value} & \textbf{Meaning}\\
+\midrule
+\endfirsthead
+\toprule
+\textrm{\textbf{Constant}} & \textbf{Value} & \textbf{Meaning}\\
+\midrule
+\endhead
+Kp, Ki, Kd & 40, 0, 80 & PID gains (per 5\,ms sample)\\
+baseSpeed, maxSpeed & 50, 100 & PWM on a straight; ceiling for the outer wheel\\
+MIN\_SPEED & $-80$ & Inner wheel may reverse this much\\
+SAMPLE\_MS & 5\,ms & Control period (200\,Hz)\\
+D\_FILTER, I\_LIMIT & 0.3, 50 & Derivative smoothing; integral clamp\\
+LOST\_ERROR & 3.0 & Error used while the line is off the array\\
+LOST\_TIMEOUT\_MS & 800\,ms & Stop if the line stays lost\\
+ALL\_ON\_TIMEOUT\_MS & 400\,ms & Stop if all five stay on (lifted or end box)\\
+FIRE\_CONFIRM\_SAMPLES & 4 & Readings in a row to confirm a flame\\
+AIM\_MS & 300\,ms & Servo settling time before spraying\\
+CLEAR\_MS & 1000\,ms & No flame this long means the fire is out\\
+MAX\_SPRAY\_MS & 6000\,ms & Longest single spray attempt\\
+RETRY\_PAUSE\_MS & 1000\,ms & Pump-off check between attempts\\
+MAX\_ATTEMPTS & 3 & Attempts before giving up\\
+FIRE\_IGNORE\_MS & 2000\,ms & Flames ignored after resuming\\
+SWEEP\_DEG, SWEEP\_PERIOD\_MS & 15$^\circ$, 1000\,ms & Nozzle sweep size and period\\
+\bottomrule
+\end{longtable}
+}
+\fignote{Gains and speeds can also be changed live with the serial commands \texttt{p}, \texttt{i}, \texttt{d}, \texttt{s} and \texttt{m}.}
+
+\section{Tools, Libraries, and Technologies Used}
+
+{\small
+\rowcolors{2}{rowGrey}{white}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{3cm}>{\raggedright\arraybackslash}p{7.6cm}}
+\caption{Tools, Libraries, and Technologies}\label{tab:tools}\\
+\toprule
+\textbf{Tool / Library} & \textbf{Type} & \textbf{Use in FireLine Bot}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Tool / Library} & \textbf{Type} & \textbf{Use in FireLine Bot}\\
+\midrule
+\endhead
+Arduino IDE & Development environment & Compiling and uploading \texttt{FireLineBot.ino}\\
+C++ (Arduino) & Language & Firmware\\
+\texttt{Servo.h} & Library & 50\,Hz servo pulses on Timer1 in the background\\
+Serial Monitor & Debugging & Telemetry and live tuning at 115200 baud\\
+Cirkit Designer & Circuit design & Circuit diagram\\
+draw.io & Diagramming & Workflow diagram\\
+Google Forms & Survey & Collecting the stakeholder survey\\
+\bottomrule
+\end{longtable}
+}
+\fignote{All software tools used are free. The firmware needs only the standard \texttt{Servo.h} library.}
+
+The sketch was compiled for the Arduino UNO with the Arduino AVR core~1.8.8 (avr-gcc~7.3.0) with all warnings turned on. It built with no warnings and uses 11,530 bytes of flash (35.2\%) and 341 bytes of RAM (16.7\%), which leaves plenty of room for a buzzer and an ultrasonic sensor.
+
+% =====================================================================
+%  CHAPTER 6  RESULTS AND EVALUATION
+% =====================================================================
+\chapter{Results and Evaluation}
+
+\section{Experimental Setup}
+We tested the fully built robot on a track made of black scotch tape on a light tiled floor (Figure~\ref{fig:demo}). The track has straight runs, curves and several short cross marks. A lit match held next to the line acted as the fire. The robot ran from its own battery pack with water in the jar. Each run was filmed, and the final demonstration video shows the whole cycle: following the line, stopping at the flame, spraying and resuming.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[t]{0.32\linewidth}
+    \centering\includegraphics[width=\linewidth,height=6.4cm,keepaspectratio]{robot_front.jpg}
+    \caption{Assembled robot}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.32\linewidth}
+    \centering\includegraphics[width=\linewidth,height=6.4cm,keepaspectratio]{demo_track.png}
+    \caption{Black-tape test track}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.32\linewidth}
+    \centering\includegraphics[width=\linewidth,height=6.4cm,keepaspectratio]{demo_fire.png}
+    \caption{Flame test with a lit match}
+  \end{subfigure}
+  \caption{The FireLine Bot prototype under test}
+  \label{fig:demo}
+  \fignote{Panel (a) shows the finished robot, (b) the taped track with its cross marks, and (c) a frame from the demo video where the robot has stopped at a lit match beside the line.}
+\end{figure}
+
+\section{Performance Metrics}
+FireLine Bot has no learning component, so accuracy-style metrics don't apply. We judged it by functional verification: whether each functional requirement produces the expected movement, nozzle and pump behaviour on the test track.
+
+\section{Result Analysis}
+
+\subsection{Functional Verification}
+Our testing followed four checks: the robot follows the taped track; it detects a match lit at a distance; it sprays water and puts the flame out; and it detects the heat of a flame placed in front of it. Table~\ref{tab:verify} maps those checks and the demo video onto the requirements.
+
+{\small
+\rowcolors{2}{rowGrey}{white}
+\begin{longtable}{>{\bfseries}p{1cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{6.6cm}>{\raggedright\arraybackslash}p{3cm}}
+\caption{Functional Verification Results}\label{tab:verify}\\
+\toprule
+\textbf{ID} & \textbf{Trigger} & \textbf{Observed behaviour} & \textbf{Evidence}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Trigger} & \textbf{Observed behaviour} & \textbf{Evidence}\\
+\midrule
+\endhead
+FR1 & Robot placed on the track & Follows the black tape through straights and curves & \checkmark\ Track test, demo video\\
+FR2 & Cross marks on the track & Drives straight over the crossing & Track contains crossings; logic in code\\
+FR3 & Line slips off the array & Turns toward the last side; stops after 800\,ms & Code only\\
+FR4 & Match lit beside the line & Robot stops at the flame & \checkmark\ Flame test, demo video\\
+FR5 & Confirmed flame & Nozzle turns toward the flame side before water comes out & Code only\\
+FR6 & Spraying & Water sprayed and the match flame put out & \checkmark\ Spray test, demo video\\
+FR7 & Flame still present after 6\,s & Pump off, look again, retry up to 3 times & Code only\\
+FR8 & Fire out & Robot returns to line following & \checkmark\ Demo video\\
+FR9 & Power on & Pump stays off; LED blinks for 3\,s & Code only\\
+FR10 & Serial commands & Gains, speeds and motor/pump tests over serial & Used during tuning\\
+\bottomrule
+\end{longtable}
+}
+\fignote{Four requirements (FR1, FR4, FR6, FR8) were seen directly in the track tests and the demo video. FR2, FR3, FR5, FR7 and FR9 are in the firmware but still need a recorded hardware test.}
+
+The main cycle works end to end. In the demo the robot follows the line, stops at the match, sprays, and carries on along the track. We have no recorded run of the retry path (FR7). A longer-burning source, such as a candle, would be needed to exercise it.
+
+We did not measure track length, lap time or detection distance during these tests. Those figures should be recorded in the next round so the robot can be compared with published results in numbers, not just behaviour.
+
+\subsection{Comparison with Published Papers}
+We checked our robot's behaviour against the two line-following papers~\cite{bintoro,tonmoy}. Like them, it follows a black line and reaches the fire. Unlike them, it needs no Bluetooth link or transmitter because the flame sensors are on the robot. Their test setups are larger: Bintoro et al. used a 3\,m\,$\times$\,3\,m track with three rooms and a candle, while we used a single taped track and a match.
+
+\section{Limitations}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{No alarm or remote alert:} the robot fights the fire silently, while 40.0\% of survey respondents wanted an alarm first.
+  \item \textbf{No obstacle handling:} a cart or mat on the line stops the patrol, and 63.4\% said routes get blocked at least sometimes.
+  \item \textbf{Water only:} water is wrong for electrical and oil fires, which are exactly the electrical-room risk respondents named.
+  \item \textbf{Small tank and short tests:} one jar of water and a lit match is a long way from a real fire.
+  \item \textbf{IR sensing limits:} sunlight and hot lamps can trigger IR flame sensors, and dust or glossy floors change line readings.
+\end{itemize}
+
+% =====================================================================
+%  CHAPTER 7  PROJECT PLANNING
+% =====================================================================
+\chapter{Project Planning}
+
+\section{Project Timeline}
+The project ran over 12 weeks with 12 tasks in four phases (Figure~\ref{fig:gantt}). Testing and refinement started in week 7 and overlapped the build tasks, so each part was tested as soon as it was ready. The last two weeks went to the report and the final demo.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.75cm, y=0.55cm]
+  % header
+  \foreach \w in {1,...,12} {
+    \node[font=\scriptsize\bfseries] at (\w-0.5, 0.7) {W\w};
+    \draw[black!15] (\w-1, 0.3) -- (\w-1, -12.3);
+  }
+  \draw[black!15] (12, 0.3) -- (12, -12.3);
+  % tasks: {row}{start week}{duration}{colour}{label}
+  \foreach \r/\s/\d/\c/\t in {
+     1/1/3/planC/{1. Literature review \& survey},
+     2/2/2/planC/{2. Problem statement \& objectives},
+     3/3/3/designC/{3. Concept model \& system design},
+     4/4/2/designC/{4. Component selection \& procurement},
+     5/5/2/buildC/{5. Chassis \& motor integration},
+     6/5/2/designC/{6. Circuit design \& wiring},
+     7/5/3/designC/{7. Flame sensor \& detection logic},
+     8/6/3/buildC/{8. Line-following navigation (IR array)},
+     9/7/3/buildC/{9. Water pump \& servo nozzle sweep},
+    10/7/5/testC/{10. Testing \& refinement},
+    11/11/2/testC/{11. Paper \& report},
+    12/12/1/testC/{12. Final demo}} {
+    \node[anchor=east, font=\scriptsize] at (-0.2, -\r+0.5) {\t};
+    \fill[\c, rounded corners=1.5pt] (\s-1+0.05, -\r+0.15) rectangle (\s-1+\d-0.05, -\r+0.85);
+    \node[font=\tiny\bfseries, text=white] at (\s-1+\d/2, -\r+0.5) {\d\,wk};
+  }
+  % legend
+  \foreach \c/\t [count=\i] in {planC/Plan, designC/Design, buildC/Build, testC/Test \& Report} {
+    \fill[\c] (\i*2.6-2.6, -13.4) rectangle ++(0.4,0.4);
+    \node[anchor=west, font=\scriptsize] at (\i*2.6-2.1, -13.2) {\t};
+  }
+\end{tikzpicture}
+\caption{Project Gantt Chart (12 weeks)}
+\label{fig:gantt}
+\fignote{Tasks are coloured by phase. The build tasks overlap with design from week 5, and testing runs alongside the build from week 7.}
+\end{figure}
+
+\section{Budget Planning}
+The hardware budget went through two rounds. An early quote came to Tk 4,513 because it priced a 9-channel line array (Tk 1,467) and a new UNO. Switching to a 5-channel array, borrowing the UNO from the lab and reusing a jar and a pen for the tank and nozzle brought the purchased total down to Tk 2,726 (Table~\ref{tab:budget}).
+
+% =====================================================================
+%  CHAPTER 8  DISCUSSION
+% =====================================================================
+\chapter{Discussion}
+
+\section{Summary of the Work}
+We set out to build a cheap robot that patrols a fixed route and deals with small fires by itself. The prototype meets all four objectives. It follows a taped line with PID steering (Objective~1). It confirms flames with three sensors and a four-reading streak (Objective~2). It aims and sweeps a nozzle while the pump sprays (Objective~3). And it costs Tk 2,726 in purchased parts (Objective~4).
+
+\section{What Worked and Why}
+Running everything in one 5\,ms loop without \texttt{delay()} turned out to be the key choice. The robot keeps reading its flame sensors at full speed even while it is steering, and it can drop line following the instant a fire is confirmed. Putting the fire check first in the loop made that priority easy to see in the code.
+
+The PD tuning ($K_p = 40$, $K_d = 80$) kept the robot on the tape in the demo. The derivative filter is there for a reason: five on/off channels make the error jump in steps of 0.5, and a raw derivative would jerk the motors on every step. Letting the inner wheel reverse to $-80$ lets the robot pivot on tight curves instead of running wide.
+
+The four-sample check means one stray reading can't halt the robot. The 2\,s ignore window after resuming covers a different case. As the robot drives off, the last of the flame or the hot match head can still be in view, and without the window it would stop again at the same spot.
+
+\section{What Needs Work}
+The survey points to two gaps. An alarm was the most popular first action (40.0\%), and the robot has none. Obstacle avoidance was in the top three for 60.0\%, and 63.4\% said routes get blocked. A single chair on the line would end the patrol today. Both can be added without touching the main loop: a buzzer on a free pin before the AIM state, and an ultrasonic check before \texttt{pidStep()}.
+
+Our tests were small. We used one track, one kind of flame and no timing measurements, and the retry logic has no recorded hardware run. Until longer and harder tests are done, the results show the robot works, not how well it works.
+
+\section{Recommendations and Future Work}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Alarm first:} sound a buzzer the moment a flame is confirmed, before the nozzle moves, as respondents asked (Q9).
+  \item \textbf{Obstacle check:} add an ultrasonic sensor at the front; stop and wait, then sound the buzzer if the route stays blocked.
+  \item \textbf{Remote alert:} send a message over Bluetooth or GSM when a fire is found, so a guard knows even if the robot puts it out.
+  \item \textbf{Measured tests:} record track length, lap time, detection distance and time-to-extinguish, and test the retry path with a candle.
+  \item \textbf{On-site calibration:} set the IR thresholds on the real floor, since dust was the most named sensing problem (Q8).
+  \item \textbf{Bigger tank and safer agent:} add a water-level check, and consider a dry agent for electrical rooms.
+\end{itemize}
+
+% =====================================================================
+%  CHAPTER 9  CONCLUSION
+% =====================================================================
+\chapter{Conclusion}\label{ch:conclusion}
+FireLine Bot follows a taped route, confirms a flame with three IR sensors, stops, aims a servo nozzle and sprays water until the flame is gone, then returns to its patrol. It runs on a lab-provided Arduino UNO with Tk 2,726 of purchased parts. A stakeholder survey of 30 people backed the floor-line idea (83.3\% found it practical) and set the priorities: fast response and reliable detection. The prototype handles both through a 5\,ms non-blocking loop and a four-reading flame check. It still lacks an alarm, obstacle handling and measured field tests. Those are the next steps, in that order.
+
+% =====================================================================
+%  REFERENCES
+% =====================================================================
+\renewcommand{\bibname}{References}
+\begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{References}
+
+\bibitem{anuradha2023}
+T.~Anuradha, M.~F.~Ahmed, and F.~U.~Khan, ``Arduino controlled fire detection robot,'' \emph{Technoarete Transactions on Advances in Computer Applications (TTACA)}, vol.~2, no.~2, pp.~1--5, Jun.~2023.
+
+\bibitem{edozie2024}
+E.~Edozie, T.~Dickens, O.~O.~Wisdom, and V.~H.~U.~Eze, ``Design and validation of advancing autonomous firefighting robot,'' \emph{KIU Journal of Science, Engineering and Technology (KJSET)}, vol.~3, no.~1, pp.~56--62, Apr.~2024, doi: 10.59568/KJSET-2024-3-1-06.
+
+\bibitem{shehu2024}
+M.~A.~Shehu, M.~B.~Ahmad, A.~S.~Yunusa, D.~K.~Garba, and H.~Maghfiroh, ``Design and construction of a low-cost autonomous firefighting robot,'' \emph{Global Journal of Research in Engineering \& Computer Sciences (GJRECS)}, vol.~4, no.~2, pp.~35--42, 2024, doi: 10.5281/zenodo.10845943.
+
+\bibitem{turai2025}
+U.~B.~Turai, M.~Abubakar, A.~S.~Bari, A.~Abdulaziz, and M.~A.~Baballe, ``Design and construction of a low-cost autonomous firefighting robot using Bluetooth module and Arduino,'' \emph{Global Journal of Research in Engineering \& Computer Sciences (GJRECS)}, vol.~5, no.~1, pp.~16--21, 2025, doi: 10.5281/zenodo.14729667.
+
+\bibitem{bintoro}
+J.~Bintoro, B.~Tamam, and P.~Yuliatmojo, ``Rancang bangun robot line follower pemadam api memanfaatkan flame sensor dan Bluetooth berbasis Arduino,'' \emph{Journal of Vocational Technology Education (JVoTE)}, Universitas Negeri Jakarta. [Online]. Available: journal.unj.ac.id/unj/index.php/jvote/article/view/17340
+
+\bibitem{tonmoy}
+A.~Tonmoy, ``Line follower emergency rescue robot,'' Ahsanullah University of Science and Technology (AUST). [Online]. Available: aust.academia.edu/AsaduzzamanTonmoy
+
+\bibitem{pandey2022}
+A.~Pandey, S.~S.~Gour, R.~Kumar, L.~K.~Pothal, A.~Kumar, and P.~Kumar, ``Design and analysis of all-terrain differential-driven caterpillar-wheeled based unmanned fire extinguisher robot,'' \emph{Journal of Applied Research and Technology}, vol.~20, no.~5, pp.~529--535, 2022.
+
+\bibitem{sivaram2012}
+M.~P.~Sivaram Kumar and S.~Rajasekaran, ``Line based geometrical path planning algorithm for extinguishing forest fires,'' \emph{International Journal of Computer Applications}, vol.~52, no.~8, pp.~22--26, Aug.~2012.
+
+\bibitem{astrom1995pid}
+K.~J.~{\AA}str{\"o}m and T.~H{\"a}gglund, \emph{PID Controllers: Theory, Design, and Tuning}, 2nd~ed. Research Triangle Park, NC: Instrument Society of America, 1995.
+
+\end{thebibliography}
+
+% =====================================================================
+%  APPENDICES
+% =====================================================================
+\chapter*{Appendices}
+\addcontentsline{toc}{chapter}{Appendices}
+\renewcommand{\thesection}{\Alph{section}}
+\setcounter{section}{0}
+\setcounter{table}{0}
+\renewcommand{\thetable}{\arabic{table}}
+\setcounter{figure}{0}
+\renewcommand{\thefigure}{\arabic{figure}}
+
+\section{Source Code}\label{app:code}
+The firmware is one Arduino sketch, \texttt{FireLineBot.ino}. The complete source code, circuit files, survey material and demo video link are on GitHub:
+
+\url{https://github.com/USERNAME/FireLine-Bot} \TODO{replace with your repository link}
+
+Demo video: \TODO{paste the video link (YouTube or Google Drive)}
+
+The full listing is reproduced below.
+
+\lstinputlisting{code/FireLineBot.ino}
+
+\section{Stakeholder Survey: Needs Assessment}\label{app:survey1}
+\textbf{Method:} structured questionnaire, 10 close-ended and 4 open-ended questions, 8--12 minutes, responses collected in Google Forms. \textbf{Stakeholders:} students, lab assistants, fire fighters and building managers, with a residential-cum-market manager as the main stakeholder. \textbf{Responses:} 30.
+
+{\small
+\rowcolors{2}{rowGrey}{white}
+\begin{longtable}{>{\bfseries}p{0.9cm}>{\raggedright\arraybackslash}p{9cm}>{\raggedright\arraybackslash}p{4.4cm}}
+\caption{Stakeholder Survey -- Question Structure}\label{tab:s1q}\\
+\toprule
+\textbf{Q\#} & \textbf{Question} & \textbf{Key result}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Q\#} & \textbf{Question} & \textbf{Key result}\\
+\midrule
+\endhead
+\multicolumn{3}{l}{\textit{A. Close-ended structured questions}}\\
+Q1 & Concern about small fire incidents in this premises & Very 40.0\%; somewhat 36.7\%; slightly 16.7\%; not 6.7\%\\
+Q2 & Which area has the highest fire concern? & Kitchen/cafeteria 33.3\%; electrical/server room 30.0\%; storage 20.0\%; corridors 10.0\%; parking 6.7\%\\
+Q3 & What is the greatest cause of delay in a safe first response? & Late detection/alarm 36.7\%; blocked routes 26.7\%; lack of trained personnel 23.3\%; extinguisher not nearby 13.3\%\\
+Q4 & How risky is it for staff/guards/residents to approach a small fire immediately? & Very high 33.3\%; moderate 40.0\%; low 20.0\%; none 6.7\%\\
+Q5 & How important is a rapid response during a fire's early stage? & Response data not recovered\\
+Q6 & How practical is a robot following a clearly marked floor line? & Very 43.3\%; somewhat 40.0\%; not very 13.3\%; not practical 3.3\%\\
+Q7 & How often are likely routes blocked (people, stock, carts, mats)? & Very often 16.7\%; sometimes 46.7\%; rarely 30.0\%; never 6.7\%\\
+Q8 & Which floor condition is most likely to affect line sensing? & Dust/dirt 30.0\%; water/wet floor 26.7\%; worn markings 26.7\%; glossy surface 16.7\%\\
+Q9 & What should the robot do first after detecting a possible flame? & Sound alarm 40.0\%; stop and confirm 23.3\%; move closer and spray 20.0\%; notify staff 16.7\%\\
+Q10 & Select the top THREE priorities for the robot. & Fast response 24; reliable flame detection 22; obstacle avoidance 18; accurate line following 15; safe standoff 8; alert 3\\
+\multicolumn{3}{l}{\textit{B. Open-ended stakeholder questions}}\\
+Q11 & What is the biggest fire-safety or first-response problem you currently face in this premises? & Open answer\\
+Q12 & Where would this robot be most useful in the building, and why? & Open answer\\
+Q13 & What practical condition could make this robot fail, become unsafe, or become difficult to use here? & Open answer\\
+Q14 & What additional feature, change, or improvement would you suggest before prototype testing? & Open answer\\
+\bottomrule
+\end{longtable}
+}
+\fignote{The survey was collected before the build to guide the design. All 30 respondents answered each close-ended question. The Q5 responses could not be recovered.}
+
+\section{CEP Mapping}\label{app:cep}
+Tables~\ref{tab:cep-p} and~\ref{tab:cep-a} map the project to the attributes of a Complex Engineering Problem (P1--P7) and of Complex Engineering Activities (A1--A5).
+
+{\small
+\rowcolors{2}{rowGrey}{white}
+\begin{longtable}{>{\bfseries}p{0.8cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{10.2cm}}
+\caption{Mapping to Complex Engineering Problem attributes}\label{tab:cep-p}\\
+\toprule
+\textbf{ID} & \textbf{Attribute} & \textbf{How FireLine Bot addresses it}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Attribute} & \textbf{How FireLine Bot addresses it}\\
+\midrule
+\endhead
+P1 & Depth of knowledge required & Needs discrete PID control, embedded C++ timing with \texttt{millis()}, PWM and timer conflicts on the UNO (Timer0/1/2), MOSFET switching with flyback protection, and IR sensing.\\
+P2 & Range of conflicting requirements & Speed against stability on curves; fast fire response against false triggers (solved with the 4-sample check); low cost against sensor count; battery voltage against the 10\,V driver limit.\\
+P3 & Depth of analysis required & Choosing sensor weights and the error model, tuning $K_p$ and $K_d$, filtering the derivative, and timing the aim, spray, pause and ignore windows so the states don't fight each other.\\
+P4 & Familiarity of issues & Combining line following with an interruptible fire cycle on one 8-bit controller is not a textbook exercise; resuming cleanly after a stop needed new handling (PID reset, lost-line timer refresh).\\
+P5 & Extent of applicable codes & Electrical safety for Li-ion packs and pump switching; fire-safety practice that water is unsuitable for electrical and oil fires.\\
+P6 & Extent of stakeholder involvement & 30 stakeholders (guards, managers, lab assistants, fire fighters, students) shaped the route, the confirmation step and the priorities.\\
+P7 & Interdependence & Mechanics, power, sensing, actuation and firmware all depend on each other: the tank's weight affects traction, the buck rail feeds three loads, and the fire cycle must hand control back to the PID cleanly.\\
+\bottomrule
+\end{longtable}
+}
+
+{\small
+\rowcolors{2}{rowGrey}{white}
+\begin{longtable}{>{\bfseries}p{0.8cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{10.2cm}}
+\caption{Mapping to Complex Engineering Activity attributes}\label{tab:cep-a}\\
+\toprule
+\textbf{ID} & \textbf{Attribute} & \textbf{How FireLine Bot addresses it}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Attribute} & \textbf{How FireLine Bot addresses it}\\
+\midrule
+\endhead
+A1 & Range of resources & People (four members with separate roles), money (Tk 2,726 budget), equipment (lab UNO, reused tank and nozzle) and information (eight published works and a 30-person survey).\\
+A2 & Level of interaction & A survey of 30 building stakeholders and regular reviews with the course supervisor.\\
+A3 & Innovation & A fixed-route patrol robot that carries its own three flame sensors, confirms flames over four readings, and checks and retries after spraying.\\
+A4 & Consequences for society and environment & Lowers the risk to people at the first response; reuses a jar and a pen body; rechargeable cells instead of disposable batteries.\\
+A5 & Familiarity & Goes beyond a standard line follower by adding an interruptible fire-fighting state machine and solving the resume problems that came with it.\\
+\bottomrule
+\end{longtable}
+}
+
+\section{Team Responsibilities}\label{app:team}
+
+{\small
+\rowcolors{2}{rowGrey}{white}
+\begin{longtable}{>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{10cm}}
+\caption{Team Member Contributions}\label{tab:team}\\
+\toprule
+\textbf{Reg. ID} & \textbf{Name} & \textbf{Contribution}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Reg. ID} & \textbf{Name} & \textbf{Contribution}\\
+\midrule
+\endhead
+23101119 & Jannatul Ferdoushi Islam & Project manager: identified the stakeholders (students, lab assistants, fire fighters, building manager), kept a project mail for tracking, and checked that tasks stayed on schedule; designed the stakeholder survey (methodology, 10 close-ended and 4 open-ended questions) and analysed the 30 responses on risk, route feasibility and priorities; literature review comparing three firefighting-robot papers (Anuradha, Edozie, Shehu); problem statement; objectives; hardware and budget summary; 12-week project Gantt chart.\\
+23101124 & Swagoto Utsab Singha Roy & Robot workflow diagram and pseudocode; the entire robot code (PID line following, crossing and lost-line handling, three-sensor flame confirmation, servo-aimed spray with check and retry, serial tuning and test commands); explanation of three key code snippets (\texttt{pidStep()}, \texttt{fireConfirmed()}, \texttt{extinguishStep()}); live demo video of the robot.\\
+23101132 & Lamiya Zaman & Built a test track with black scotch tape and checked line following; tested flame detection with a match lit at a distance; checked that the robot sprays water and puts the fire out; checked that the robot detects high temperature in front of a fire; read the research papers and compared the robot with two published line-following firefighting robots (Bintoro, Tonmoy); prepared the survey questions and ran the Google Form survey; designed and drew the robot's system diagram.\\
+23101153 & Riya Mone & Listed and collected the hardware components; designed the robot hardware layout (top and underside views); prepared the embedded system diagram and the circuit diagram; planned the budget (Tk 2,726) and noted reused and lab-provided items; created a Gantt chart for the hardware and budget tasks (plan, verify, budget, finalize).\\
+\bottomrule
+\end{longtable}
+}
+\fignote{Each member's contribution is taken from their own part of the final project presentation.}
+
+\end{document}

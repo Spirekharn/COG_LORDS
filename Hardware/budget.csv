@@ -1,0 +1,15 @@
+Item,Category,Qty,Cost (Tk)
+N20 motors + wheels,Drive,2,960
+5-channel IR line sensor array (HW-871),Sensing,1,350
+18650 batteries,Power,3,300
+Mini water pump,Fire suppression,1,220
+Dual motor driver (MX1508 mini L298N),Drive,1,220
+Flame sensor modules,Sensing,3,210
+SG90 micro servo,Fire suppression,1,210
+Robot chassis or base board,Structure,1,110
+DC buck converter (LM2596),Power,1,75
+3-cell battery holder,Power,1,65
+SPST switch,Power,1,6
+Arduino UNO + USB cable (lab-provided),Processing,2,0
+Reused jar tank + home-cut nozzle pipe,Fire suppression,2,0
+Total,,20,2726
