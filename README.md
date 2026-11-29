@@ -29,7 +29,7 @@ FireLine Bot patrols a black line taped on the floor. An Arduino UNO steers it w
 
 ## Survey
 
-Stakeholder needs survey, 30 responses: results in [`Survey/Stakeholder_Survey.md`](Survey/Stakeholder_Survey.md)
+Stakeholder needs survey, 30 responses: [Google Form](https://docs.google.com/forms/d/e/1FAIpQLSfVo2v2iIApgADk3yUr4nq9GL8xV-0vlU6bOV_e7JSv2beSFA/viewform) · results in [`Survey/Stakeholder_Survey.md`](Survey/Stakeholder_Survey.md)
 
 ## Team
 
@@ -37,8 +37,8 @@ Stakeholder needs survey, 30 responses: results in [`Survey/Stakeholder_Survey.m
 |----------|--------------------------|-----------|
 | 23101119 | Jannatul Ferdoushi Islam | Project manager; stakeholder survey design and analysis; literature review of three papers; problem statement; objectives; hardware and budget summary; 12-week Gantt chart |
 | 23101124 | Swagoto Utsab Singha Roy | Workflow diagram; pseudocode; the entire robot code; three key code snippets explained; live demo video |
-| 23101132 | Lamiya Zaman             | Track, flame, spray and heat tests; comparison with two published papers; survey questions and Google Form survey; robot system diagram |
-| 23101153 | Riya Mone                | Hardware components; hardware layout; embedded system and circuit diagrams; budget; hardware and budget Gantt chart |
+| 23101132 | Lamiya Zaman             | Track, flame, spray and heat tests; comparison with two published papers; survey questions and Google Form survey; embedded system diagram |
+| 23101153 | Riya Mone                | Hardware components; hardware layout; circuit diagram; budget; hardware and budget Gantt chart |
 
 ## Hardware
 

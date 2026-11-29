@@ -637,7 +637,7 @@ All the robot's behaviour runs in one non-blocking loop that samples every 5\,ms
 \end{figure}
 
 \section{Pseudocode}
-The same logic is written below as pseudocode, line by line.
+The same logic is written below as pseudocode, line by line. The spray--check--retry cycle runs to the end (fire out, or three attempts used) before the robot goes back to the line.
 
 \begin{lstlisting}[style=pseudo]
 START
@@ -653,20 +653,24 @@ WHILE robot is powered ON DO
 
     IF flame detected 4 times in a row THEN
         STOP motors
-        AIM nozzle at the flame
-        START water pump
-        SWEEP nozzle left and right
-        SPRAY until no flame for 1 second OR 6 seconds pass
+        SET tries = 0
+        REPEAT
+            AIM nozzle at the flame
+            START water pump
+            SWEEP nozzle left and right
+            INCREASE tries by 1
+            SPRAY until no flame for 1 second OR 6 seconds pass
+            STOP water pump
+            IF flame still seen THEN
+                WAIT 1 second with pump OFF and LOOK again
+            END IF
+        UNTIL fire extinguished OR tries = 3
         IF fire extinguished THEN
-            STOP water pump
             LOG "Fire Extinguished"
-        ELSE IF tries left THEN
-            STOP water pump and WAIT 1 second
-            RETRY from AIM nozzle
         ELSE
-            STOP water pump
             LOG "Fire Not Out"
         END IF
+        // only now, after the retry cycle has ended:
         RESET PID and IGNORE flames for 2 seconds
         RESUME line following
 
@@ -1092,6 +1096,8 @@ The full listing is reproduced below.
 \section{Stakeholder Survey: Needs Assessment}\label{app:survey1}
 \textbf{Method:} structured questionnaire, 10 close-ended and 4 open-ended questions, 8--12 minutes, responses collected in Google Forms. \textbf{Stakeholders:} students, lab assistants, fire fighters and building managers, with a residential-cum-market manager as the main stakeholder. \textbf{Responses:} 30.
 
+\textbf{Form:} {\footnotesize\url{https://docs.google.com/forms/d/e/1FAIpQLSfVo2v2iIApgADk3yUr4nq9GL8xV-0vlU6bOV_e7JSv2beSFA/viewform}}
+
 {\small
 \rowcolors{2}{rowGrey}{white}
 \begin{longtable}{>{\bfseries}p{0.9cm}>{\raggedright\arraybackslash}p{9cm}>{\raggedright\arraybackslash}p{4.4cm}}
@@ -1188,8 +1194,8 @@ A5 & Familiarity & Goes beyond a standard line follower by adding an interruptib
 \endhead
 23101119 & Jannatul Ferdoushi Islam & Project manager: identified the stakeholders (students, lab assistants, fire fighters, building manager), kept a project mail for tracking, and checked that tasks stayed on schedule; designed the stakeholder survey (methodology, 10 close-ended and 4 open-ended questions) and analysed the 30 responses on risk, route feasibility and priorities; literature review comparing three firefighting-robot papers (Anuradha, Edozie, Shehu); problem statement; objectives; hardware and budget summary; 12-week project Gantt chart.\\
 23101124 & Swagoto Utsab Singha Roy & Robot workflow diagram and pseudocode; the entire robot code (PID line following, crossing and lost-line handling, three-sensor flame confirmation, servo-aimed spray with check and retry, serial tuning and test commands); explanation of three key code snippets (\texttt{pidStep()}, \texttt{fireConfirmed()}, \texttt{extinguishStep()}); live demo video of the robot.\\
-23101132 & Lamiya Zaman & Built a test track with black scotch tape and checked line following; tested flame detection with a match lit at a distance; checked that the robot sprays water and puts the fire out; checked that the robot detects high temperature in front of a fire; read the research papers and compared the robot with two published line-following firefighting robots (Bintoro, Tonmoy); prepared the survey questions and ran the Google Form survey; designed and drew the robot's system diagram.\\
-23101153 & Riya Mone & Listed and collected the hardware components; designed the robot hardware layout (top and underside views); prepared the embedded system diagram and the circuit diagram; planned the budget (Tk 2,726) and noted reused and lab-provided items; created a Gantt chart for the hardware and budget tasks (plan, verify, budget, finalize).\\
+23101132 & Lamiya Zaman & Built a test track with black scotch tape and checked line following; tested flame detection with a match lit at a distance; checked that the robot sprays water and puts the fire out; checked that the robot detects high temperature in front of a fire; read the research papers and compared the robot with two published line-following firefighting robots (Bintoro, Tonmoy); prepared the survey questions and ran the Google Form survey; designed and drew the robot's embedded system diagram (Figure~\ref{fig:block}).\\
+23101153 & Riya Mone & Listed and collected the hardware components; designed the robot hardware layout (top and underside views); prepared the circuit diagram; planned the budget (Tk 2,726) and noted reused and lab-provided items; created a Gantt chart for the hardware and budget tasks (plan, verify, budget, finalize).\\
 \bottomrule
 \end{longtable}
 }

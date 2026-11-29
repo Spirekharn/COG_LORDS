@@ -4,6 +4,8 @@
 - **Method:** structured questionnaire, 10 close-ended and 4 open-ended questions, 8–12 minutes, responses collected in Google Forms
 - **Stakeholders:** students, lab assistants, fire fighters and building managers (main stakeholder: residential-cum-market manager)
 - **Responses:** 30 (every close-ended question below was answered by all 30)
+- **Form link:** https://docs.google.com/forms/d/e/1FAIpQLSfVo2v2iIApgADk3yUr4nq9GL8xV-0vlU6bOV_e7JSv2beSFA/viewform
+- **Counts per option:** [`Survey1_Counts.xlsx`](Survey1_Counts.xlsx) (rebuilt from the Google Forms charts)
 
 The Google Forms response charts are in [`Stakeholder_Survey_Responses/`](Stakeholder_Survey_Responses/).
 
