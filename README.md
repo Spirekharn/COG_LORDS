@@ -3,8 +3,6 @@
 **Team COG LORDS** · Department of CSE, University of Asia Pacific
 Supervised by **Dr. Nazmun Nahid**, Assistant Professor, CSE, UAP
 
-> Follows the line, finds the fire, puts it out.
-
 **Demo video:** https://drive.google.com/file/d/1Az6VGK2uyGLZ855l-5Fahzxp7pE5ywIN/view?usp=sharing
 
 FireLine Bot patrols a black line taped on the floor. An Arduino UNO steers it with PID control using a 5-channel IR array. Three IR flame sensors (left, centre, right) watch the route while it drives. A flame counts only after 4 readings in a row (20 ms). The robot then brakes, turns an SG90 servo nozzle toward the flame and pumps water while the nozzle sweeps ±15°. It sprays until no flame is seen for 1 s, checks again with the pump off, and tries up to 3 times before it goes back to the line.
@@ -18,7 +16,6 @@ FireLine Bot patrols a black line taped on the floor. An Arduino UNO steers it w
 | [`Source_Code.pdf`](Source_Code.pdf) | Full source code as PDF |
 | [`FireLineBot/FireLineBot.ino`](FireLineBot/FireLineBot.ino) | Arduino sketch (open this folder in the Arduino IDE) |
 | `23101119_Jannatul_FireLineBot.pptx` | Final presentation: Jannatul Ferdoushi Islam |
-| `23101119_Jannatul_FireLineBot_Survey_Gantt.pptx` | Survey and Gantt slides: Jannatul Ferdoushi Islam |
 | `23101124_Swagoto_FireLineBot.pptx` | Final presentation: Swagoto Utsab Singha Roy |
 | `23101132_Lamiya_FireLineBot.pptx` | Final presentation: Lamiya Zaman |
 | `23101153_Riya_FireLineBot.pptx` | Final presentation: Riya Mone |
@@ -30,6 +27,8 @@ FireLine Bot patrols a black line taped on the floor. An Arduino UNO steers it w
 ## Survey
 
 Stakeholder needs survey, 30 responses: [Google Form](https://docs.google.com/forms/d/e/1FAIpQLSfVo2v2iIApgADk3yUr4nq9GL8xV-0vlU6bOV_e7JSv2beSFA/viewform) · results in [`Survey/Stakeholder_Survey.md`](Survey/Stakeholder_Survey.md)
+
+Survey 2 (firefighting robot expert survey): [Google Form](https://docs.google.com/forms/d/e/1FAIpQLSdJGWsmqdRW4Yta99U_89_mQ9_Anax8bwU6rBRkU-Uag9TrjQ/viewform)
 
 ## Team
 
@@ -55,8 +54,6 @@ Stakeholder needs survey, 30 responses: [Google Form](https://docs.google.com/fo
 | LM2596 buck converter | 1 | ~6 V rail for driver, servo and pump |
 
 **Purchased cost: Tk 2,726** (see [`Hardware/budget.csv`](Hardware/budget.csv)).
-
-> The mini motor driver is rated for 10 V. Feed it from the LM2596 output, never straight from the battery.
 
 ## Running the code
 
